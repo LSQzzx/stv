@@ -1,4 +1,4 @@
-import type { MessageKey } from '@shared/i18n';
+import { t, type Locale } from '@shared/i18n';
 
 export const topicSlugs = [
   'product',
@@ -20,6 +20,9 @@ export const topicSlugs = [
 
 export type Topic = (typeof topicSlugs)[number];
 
-export const topicMessage = (topic: Topic) => `topic.${topic}` as MessageKey;
+export const topicMessage = (topic: Topic) => `topic.${topic}` as const;
 
 export const topicPath = (topic: Topic) => `/topics/${topic}/`;
+
+/** The short introduction shown on a topic page and used in its link preview. */
+export const topicDescription = (locale: Locale, topic: Topic) => t(locale, `topicIntro.${topic}`);

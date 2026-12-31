@@ -12,6 +12,7 @@ tags: [Travel]
 topics: [travel]
 cover: ./cover.jpg
 lang: zh
+related: [shanghai-travel]
 detailsAltered: true
 aiAssisted: true
 notion: 1343fe3de6dc8089a262e9b7ec1a8271
@@ -41,15 +42,15 @@ notion: 1343fe3de6dc8089a262e9b7ec1a8271
 
 顺便一提，无锡地铁没有和火车站互通安检，所以下车后还要进行一次安检
 
-![无锡地铁](https://s2.loli.net/2023/07/10/OtxWU2qI3MEzihZ.png)
+![无锡地铁](./wuxi-metro.webp)
 
 据说三阳广场站是国内最大的地铁站？不太清楚，但是地下部分确实很大，有26个出口
 
-![三阳广场站](https://s2.loli.net/2023/07/10/mJMnEH8ozgX2d4p.png)
+![三阳广场站](./sanyang-plaza-station.avif)
 
 似乎三阳广场附近就是无锡老城区的CBD了，并没有大城市那种的高楼大厦，<s>个别建筑甚至还是烂尾的状态</s>
 
-![三阳广场](https://s2.loli.net/2023/07/10/jLsCG4MN2F7aldu.png)
+![三阳广场](./sanyang-plaza.avif)
 
 然后贴到了可爱的小澪
 
@@ -57,11 +58,11 @@ notion: 1343fe3de6dc8089a262e9b7ec1a8271
 
 以及下车后到第一顿饭
 
-![大排面](https://s2.loli.net/2023/07/10/3V49uewgQ8pNfma.png)
+![大排面](./pork-chop-noodles.avif)
 
 （苏锡一带似乎都是这种细面）
 
-![无锡小笼包](https://s2.loli.net/2023/07/10/5KAt2Wbu4enGrhE.png)
+![无锡小笼包](./xiaolongbao.webp)
 
 这里再点评一下无锡小笼包：<b>汤汁很甜</b>，如果不是苏南一带的人大概会吃不习惯，并且相比一般的小笼包也大很多
 
@@ -69,13 +70,13 @@ notion: 1343fe3de6dc8089a262e9b7ec1a8271
 
 emm，没看到寺在哪里，几乎就是一个商业街的模样
 
-![崇安寺步行街](https://s2.loli.net/2023/07/10/VC7InAZ8BPlrgL1.png)
+![崇安寺步行街](./chongan-temple-walk.avif)
 
 后来下起了大暴雨，冒雨回宾馆然后全身都湿了
 
 夜里雨停了，空气非常好，能见度很高，也就临时起意出来夜游
 
-![雨后夜游](https://s2.loli.net/2023/07/10/bXZyI16FMiUYk5P.png)
+![雨后夜游](./night-after-rain.avif)
 
 后来在小澪建议下前往清名桥看夜景
 
@@ -89,17 +90,17 @@ emm，没看到寺在哪里，几乎就是一个商业街的模样
 
 另外，苏州地铁和火车站的安检也是不互通的
 
-![苏州地铁](https://s2.loli.net/2023/07/10/pmhRLYqlODEwxHu.png)
+![苏州地铁](./suzhou-metro.avif)
 
 接着去了十全街，吃到了同得兴的枫镇大肉面
 
-![同得兴](https://s2.loli.net/2023/07/10/6iYDCKNknRZsoJT.png)
+![同得兴](./tongdexing.avif)
 
-![枫镇大肉面](https://s2.loli.net/2023/07/10/ZnXMFrcNtiLRzOj.png)
+![枫镇大肉面](./fengzhen-pork-noodles.avif)
 
-![菜单](https://s2.loli.net/2023/07/10/omutj1IWHpQYxZ8.png)
+![菜单](./noodle-menu.avif)
 
-![店内](https://s2.loli.net/2023/07/10/dcbMKL6GRrIPFXi.png)
+![店内](./restaurant-interior.avif)
 
 > 同德兴 枫镇大肉面 36RMB
 >
@@ -115,7 +116,7 @@ emm，没看到寺在哪里，几乎就是一个商业街的模样
 
 傍晚在金鸡湖欣赏了苏州的城市风景线，风景很好
 
-![金鸡湖](https://s2.loli.net/2023/07/10/Jami5ISUzCnHOWg.png)
+![金鸡湖](./jinji-lake.webp)
 
 后一天依然是大肉面+小笼包，苏州这里的小笼包似乎和无锡都差不多
 

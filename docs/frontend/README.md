@@ -27,6 +27,6 @@ Code is organized by **scope of change**, not by technical type. A feature conta
 
 ## This project
 
-- [`design-system.md`](design-system.md) — `@stv/design`: the colors, type, materials and utilities both sites share, and where a new token goes.
+- [`design-system.md`](design-system.md) — `@stv/design`: the colors, type, materials and utilities the site shares, and where a new token goes.
 - [`structure.md`](structure.md) — where each app keeps its FSD layers, aliases and site-only styles.
 - [`markdown.md`](markdown.md) — the markdown dialect blog posts are written in (embeds, directives, math).

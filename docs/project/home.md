@@ -1,14 +1,28 @@
 # Homepage
 
-`apps/blog/src/app/pages/[...homeLocale].astro` generates English at `/`, Japanese at `/ja/` and Chinese at `/zh/`. The Astro route resolves metadata and published articles, prerenders `@stv/home` as a React island and hydrates it. Each homepage locale links directly to its matching blog edition (`/blog/en/`, `/blog/ja/`, `/blog/`) via `@stv/i18n`.
+`apps/blog/src/app/pages/[...homeLocale].astro` generates English at `/`, Japanese at `/ja/` and Chinese at `/zh/`. The route resolves the homepage metadata, posts and talks at build time. It uses the same `Document`, navigation, search, preferences and footer as the [blog](blog.md). The homepage components and dictionaries live in `apps/home/frontend/src`.
 
-`apps/home/frontend/src` holds the homepage's components and dictionaries. The page uses the blog's document shell, design package, theme script, header menu and footer: before the island the route renders the blog's language and theme menu (the homepage's three locales, and the Dark mode switch) as a plain icon button that fades in after the intro, and after it the blog's `SiteFooter` (signature, years, feed, source and social links), both in the homepage's column. Theme preference is the shared `theme` key, so a choice made on either surface holds on both. Hover, press and chrome come from `@stv/design` (`list-row`, `pressable`, `capsule`, `material-thumb`); the homepage has no cursor, hover effects or theme control of its own. It keeps its photo viewer and Motion entrances. The Feishu scheduler script loads after React hydration.
+## Content and links
+
+- The introduction links to About. Below Work, `widgets/projects` links three selected projects to headings on the local Projects page. Keep the selected IDs in sync with the headings in `content/pages/projects.md`.
+- Writing shows the five newest published posts with titles in the reader’s language. Each title links to the original article via `postContentPath(slug, lang)` in `@stv/i18n`. The language notice identifies Chinese originals for English and Japanese readers. All posts, Archive and Topics point to the reader’s blog edition.
+- Coffee chat uses a titled, lazy-loaded Feishu iframe and a direct booking link. The direct link remains available if the embed cannot load.
+
+## Rendering
+
+Astro renders `Home` to static HTML. The reading column and its links remain visible without JavaScript. The shared design tokens style the list rows, links and headings. Short CSS entrances run only with scripting enabled and motion allowed, and the client router supplies its own page transition.
+
+| Island | Hydration | Purpose |
+| --- | --- | --- |
+| `@stv/home/avatar` | `client:load` | Fetch notes and stories. The viewer loads on first open. |
+| `@stv/home/player` | `client:idle` | Resolve the playlist or reconnect to the active queue. The homepage creates no YouTube iframe before interaction. |
+| `@stv/home/gallery` | `client:visible`, 400px margin | Add the keyboard, swipe and zoom viewer. Thumbnails already link to the large images in the HTML. |
 
 The gallery images and attribution are read from `apps/home/photos.json`. The snapshot was initially taken from the live stv.pm homepage. The optional update command uses the Unsplash adapter to refresh the metadata. Photos are served directly by Unsplash's CDN. The Pale Blue Dot photograph is used only by the homepage's Open Graph card (`/opengraph-image.png`). [Refresh procedure](../operations/local-dev.md#updating-the-gallery)
 
 ## Talks
 
-Below Writing, the Talks section (`widgets/talks`) lists every talk in `content/talks/`, newest first: the title in the reader's language, the event under it, and the date. A row opens a standalone deck outside the site's shell. It links to the reader's edition when available and to `/talks/<slug>/` for the default edition otherwise. The Astro route reads the `talks` collection and passes each talk's link, title, event, date and edition language to the island; with no talks the section is not shown. There is no separate talks index page. [Adding a talk](../operations/local-dev.md#adding-a-talk)
+Below Writing, the Talks section (`widgets/talks`) lists every talk in `content/talks/`, newest first: the title in the reader's language, the event under it, and the date. A row opens a standalone deck outside the site's shell. It links to the reader's edition when available and to `/talks/<slug>/` for the default edition otherwise. The Astro route reads the `talks` collection and passes each talk's link, title, event, date and edition language to the static Talks section. An empty collection omits the section. There is no separate talks index page. [Adding a talk](../operations/local-dev.md#adding-a-talk)
 
 ## Avatar
 
@@ -27,14 +41,14 @@ Notes and stories are *moments*: issues that `stvlynn` opens on this repository.
 An issue labelled both `note` and `story` is both. The rules live in `apps/home/backend/src/domain/moment/moment.ts`.
 
 - **Ring.** A cornflower sweep that draws itself on while there are stories this browser has not watched; a quiet hairline once all have been watched. Watched stories are kept in `localStorage` (`stories-seen`).
-- **Viewer.** Opens as a circle growing out of the avatar and closes back into it. Each story runs five seconds plus 40 ms per character (at most fifteen), shown by a segment at the top. A story's time starts only once its picture has loaded: until then the segment waits at the start and the picture is hidden, and it fades in when it arrives (a picture that fails to load lets the story run anyway). While one story plays, the next one's picture is fetched. Tap the right of a story to go on, the left to go back, hold to pause, pull down or press Escape to close; arrow keys and Space work from the keyboard. Each story links to its issue for replies. GitHub serves pictures in issue bodies through signed links that expire five minutes after the API answered, so opening the viewer more than four minutes after the moments were read reads them again first; the open story is kept by issue number across that refresh.
+- **Viewer.** Opens as a circle growing out of the avatar and closes back into it. Each story runs five seconds plus 40 ms per character (at most fifteen), shown by a segment at the top. A story's time starts only once its picture has loaded: until then the segment waits at the start and the picture is hidden, and it fades in when it arrives (a picture that fails to load lets the story run anyway). While one story plays, the next one's picture is fetched. Tap the right of a story to go on, the left to go back, hold to pause, pull down or press Escape to close; arrow keys and Space work from the keyboard. Each story links to its issue for replies. GitHub’s signed image URLs expire after five minutes. The avatar and player share one in-flight request and cache successful responses for four minutes across client navigations. Opening the viewer refreshes stale data and keeps the open story by issue number. Failed reads can be retried.
 - **Expiry.** The site hides a moment as soon as its time is up. `.github/workflows/moments.yml` runs `apps/home/scripts/expire-moments.ts` every hour with the workflow's token and closes the issues whose moments have all expired. Run it by hand from the Actions tab (`workflow_dispatch`), or locally with `GITHUB_TOKEN=… pnpm --filter @stv/home expire:moments`.
 
 The labels `note`, `story` and the `ttl:*` labels you use must exist on the repository.
 
 ## Playlist
 
-A raised music player sits directly under the intro bio (`features/play-music`), configured through GitHub issues labelled `music` on `stvlynn/stv`. Opening an issue adds a song immediately without a deploy; closing the issue removes it.
+A raised music player sits directly under the intro bio (`features/play-music`), configured through GitHub issues labelled `music` on `stvlynn/stv`. Opening or closing an issue updates the next fresh playlist without a deploy. An active queue keeps its existing order and selection across page changes.
 
 - **Configuration.** Open an issue as `stvlynn` with the `music` label and paste a YouTube Music (or YouTube) link in the body. The issue title is for your own reference. Multiple open `music` issues form a playlist ordered by creation time, newest first (duplicate video ids keep the newest). Unlike moments, `music` issues never expire. The rules live in `apps/home/backend/src/domain/playlist/playlist.ts`.
 - **Resolution.** The browser shares the single GitHub open-issues request with moments (`shared/api/owner-issues.ts`), then resolves each video id through the site Worker's `GET /api/music/<videoId>` endpoint (cached a week at the edge), which uses `@stv/music/lookup` to fetch title, artist, duration, cover art and synced lyrics with translations.

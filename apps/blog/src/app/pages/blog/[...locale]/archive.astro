@@ -11,6 +11,6 @@ const { locale } = Astro.props as { locale: Locale };
 const posts = await getPosts();
 ---
 
-<Document locale={locale} since={await firstYear()} title={t(locale, 'archive.title')}>
+<Document locale={locale} since={await firstYear()} title={t(locale, 'archive.title')} description={t(locale, 'archive.description')}>
   <ArchivePage locale={locale} posts={posts} />
 </Document>

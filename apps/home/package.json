@@ -49,6 +49,9 @@
   },
   "exports": {
     ".": "./frontend/src/app/index.tsx",
+    "./avatar": "./frontend/src/app/avatar.tsx",
+    "./player": "./frontend/src/features/play-music/index.ts",
+    "./gallery": "./frontend/src/widgets/photo-wall/index.ts",
     "./styles.css": "./frontend/src/app/styles/globals.css",
     "./pale-blue-dot.jpg": "./frontend/src/shared/assets/pale-blue-dot.jpg",
     "./photos.json": "./photos.json"

@@ -15,14 +15,22 @@ export function captureSession(): void {
   const url = new URL(location.href);
   const session = url.searchParams.get(SESSION_PARAM);
   if (!session) return;
-  localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  try {
+    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  } catch {
+    // Always remove the sign-in token from the URL, even in private browsing.
+  }
   url.searchParams.delete(SESSION_PARAM);
   history.replaceState(history.state, '', url);
 }
 
 export function readSession(): string | undefined {
-  const saved = localStorage.getItem(SESSION_KEY);
-  return saved ? (JSON.parse(saved) as string) : undefined;
+  try {
+    const saved = localStorage.getItem(SESSION_KEY);
+    return saved ? (JSON.parse(saved) as string) : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 export const forgetSession = () => localStorage.removeItem(SESSION_KEY);
@@ -44,9 +52,14 @@ export const saveDraft = ({ postId, anchor, text }: Draft) =>
 
 /** The draft left for this post, taken out of storage. */
 export function takeDraft(postId: string): Draft | undefined {
-  const saved = sessionStorage.getItem(DRAFT_KEY);
-  if (!saved) return undefined;
-  const draft = JSON.parse(saved) as { postId: string; anchor: string; text: string };
+  let draft: { postId: string; anchor: string; text: string };
+  try {
+    const saved = sessionStorage.getItem(DRAFT_KEY);
+    if (!saved) return undefined;
+    draft = JSON.parse(saved);
+  } catch {
+    return undefined;
+  }
   if (draft.postId !== postId) return undefined;
   sessionStorage.removeItem(DRAFT_KEY);
   const anchor = parseAnchor(draft.anchor);

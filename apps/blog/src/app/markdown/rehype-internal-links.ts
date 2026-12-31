@@ -1,6 +1,5 @@
 /**
- * Marks links between blog pages so the site can localize them for the reader's
- * locale, opens off-site links in a new tab, and gives inline external links
+ * Resolves author shorthand to the source page at build time, opens off-site links in a new tab, and gives inline external links
  * the site's cached favicon and what the page says about itself, for the hover
  * card (`data-preview-title`, `data-preview-text`).
  */
@@ -28,7 +27,7 @@ function containsMedia(children: ElementContent[]): boolean {
 }
 
 const postPage = new RegExp(`^${postsBasePath}/[^/]+/?$`);
-const blogPage = /^\/(?:about|projects|friends|archive|topics(?:\/[^/]+)?)\/?$/;
+const blogPage = /^\/(?:about|projects|friends|archive|topics\/[^/]+)\/?$/;
 
 export function rehypeInternalLinks() {
   return async (tree: Root) => {
@@ -45,7 +44,6 @@ export function rehypeInternalLinks() {
         const pagePath = path.endsWith('/') ? path : `${path}/`;
         const blogPath = `${pagePath}${href.slice(path.length)}`;
         node.properties.href = localizePath(defaultLocale, blogPath);
-        node.properties.dataInternal = blogPath;
       } else if (path.startsWith(`${postsBasePath}/`)) {
         node.properties.href = localizePath(defaultLocale, href);
       } else if (/^https?:\/\//.test(href)) {

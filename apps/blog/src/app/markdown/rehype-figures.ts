@@ -8,6 +8,7 @@
  * - a quote of one short line is marked `pull-quote` and set centered; longer
  *   quotes stay left-aligned, where they read as passages.
  */
+import type { ImageTransform } from 'astro';
 import type { Root, Element, ElementContent } from 'hast';
 import type { VFile } from 'vfile';
 import { dirname, resolve } from 'node:path';
@@ -39,7 +40,14 @@ const isImage = (node: ElementContent | undefined): node is Element => node?.typ
 
 function caption(image: Element): Element[] {
   const text = String(image.properties.alt ?? '').trim();
-  return text ? [h('figcaption', text)] : [];
+  if (text) return [h('figcaption', text)];
+  // An image title can describe an uncaptioned figure for assistive technology.
+  // Keep it outside visible prose so existing highlight offsets remain stable.
+  if (image.properties.title) {
+    image.properties.alt = image.properties.title;
+    delete image.properties.title;
+  }
+  return [];
 }
 
 /** Splits n images into rows of at most ROW_MAX, as even as possible (4 → 2 + 2, 5 → 3 + 2). */
@@ -87,6 +95,19 @@ export function rehypeFigures() {
       if (node.tagName !== 'p' || !parent || index === undefined) return;
       const content = node.children.filter((child) => !isBlank(child));
       if (!content.length || !content.every(isImage)) return;
+      // The eager cover precedes the body. Astro reads the local image's dimensions,
+      // clips these candidates to its real width and keeps the full source for zoom.
+      for (const image of content) {
+        image.properties.loading = 'lazy';
+        image.properties.decoding = 'async';
+        if (String(image.properties.src).startsWith('./')) {
+          // The next plugin consumes these as Astro options, not HTML attributes.
+          Object.assign(image.properties, {
+            widths: [400, 720, 1440],
+            sizes: 'min(92vw, 44rem)',
+          } satisfies Pick<ImageTransform, 'widths' | 'sizes'>);
+        }
+      }
       if (content.length === 1) {
         parent.children[index] = h('figure', { className: ['figure'] }, [content[0], ...caption(content[0])]);
         return;

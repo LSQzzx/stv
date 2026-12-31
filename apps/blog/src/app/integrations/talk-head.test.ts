@@ -22,6 +22,9 @@ describe('talkHead', () => {
     expect(head).toContain('<meta property="og:locale" content="zh_CN">');
     expect(head).toContain('<meta property="og:locale:alternate" content="en_US">');
     expect(head).not.toContain('ja_JP');
+    expect(head).toContain('hreflang="en" href="https://stv.pm/talks/example-2026/en/"');
+    expect(head).toContain('hreflang="zh-CN" href="https://stv.pm/talks/example-2026/"');
+    expect(head).not.toContain('hreflang="ja"');
   });
 
   it('points a translation at its folder and card, and escapes attribute values', () => {

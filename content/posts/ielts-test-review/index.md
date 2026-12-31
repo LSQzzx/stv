@@ -21,7 +21,7 @@ notion: 1343fe3de6dc803ca5fcfe18f197e990
 
 在2022年7月中旬，我参加了第一次雅思考试。在这之前的1月份我参加了培训机构的4项培训课程，但是由于时间相隔太久，因此对当时考试没有什么帮助。在1月到7月期间我也没有太在意积累，导致第一次考试准备不足，因此分数不高。
 
-![第一次成绩](https://res.cloudinary.com/di99byu6w/image/upload/v1673002595/blog.bebebe.be/202301/Quicker_20230106_185618_vzpelb.png)
+![第一次成绩](./first-test.webp)
 
 ## 考试经历
 
@@ -85,7 +85,7 @@ notion: 1343fe3de6dc803ca5fcfe18f197e990
 
 ## 成绩
 
-![第二次成绩](https://res.cloudinary.com/di99byu6w/image/upload/v1673006683/blog.bebebe.be/202301/tmp3562_uyhaen.png)
+![第二次成绩](./second-test.webp)
 
 相比上一次，每一项的成绩都提高了0.5分。唯一不满意的地方还是口语，毕竟课也上了并且也练的不错，提升虽然也有但是不是很明显，如果能提升到6分总成绩就能上7了。
 
@@ -134,7 +134,7 @@ notion: 1343fe3de6dc803ca5fcfe18f197e990
 
 2019年中国学术类雅思平均分是5.8分，位于32名。其中7.0以上的考生只占到5%。因此成绩低是普遍现象。
 
-![各国雅思平均成绩排名](https://res.cloudinary.com/di99byu6w/image/upload/v1673011834/blog.bebebe.be/202301/rBHuyV_3tkGEBJ4zAAAAAJs1hQw77_a89zh1.png)
+![各国雅思平均成绩排名](./average-ielts-scores.webp)
 
 （图片来源：TestDaily）
 

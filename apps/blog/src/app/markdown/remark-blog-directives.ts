@@ -159,10 +159,14 @@ async function prepareEmbeds(tree: Root): Promise<Map<string, Element>> {
 }
 
 function transformVideo(node: LeafDirective, file: VFile) {
-  const src = node.attributes?.src;
+  const { src, title, width, height } = node.attributes ?? {};
   if (!src) file.fail('video needs a src attribute', node);
+  if ((width || height) && (!/^[1-9]\d*$/.test(width ?? '') || !/^[1-9]\d*$/.test(height ?? ''))) {
+    file.fail('video dimensions must be a pair of positive integers', node);
+  }
   asHast(node, 'figure', { className: ['video'] }, [
-    h('video', { src: resolvePostAsset(src, file), controls: true, playsInline: true, preload: 'metadata' }),
+    h('video', { src: resolvePostAsset(src, file), controls: true, playsInline: true, preload: 'metadata', width, height, ariaLabel: title }),
+    ...(title ? [h('figcaption', title)] : []),
   ]);
 }
 

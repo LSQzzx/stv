@@ -5,6 +5,7 @@
   "description": "The design both sites share: Navy Ink colors on Sunbeam's materials, type, radii and motion.",
   "type": "module",
   "exports": {
+    "./sounds": "./src/sounds/index.ts",
     "./styles.css": "./src/styles.css",
     "./navy-ink.css": "./src/navy-ink.css",
     "./foundation.css": "./src/foundation.css",

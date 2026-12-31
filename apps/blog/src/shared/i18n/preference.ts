@@ -10,7 +10,7 @@ export function readLocalePreference(): Locale | null {
   }
 }
 
-/** Persists the reader's manual locale choice so automatic redirects stop overriding it. */
+/** Persists the reader's manual locale choice for future language suggestions. */
 export function saveLocalePreference(locale: Locale): void {
   try {
     localStorage.setItem(LOCALE_STORAGE_KEY, locale);

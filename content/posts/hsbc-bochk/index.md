@@ -12,6 +12,7 @@ tags: [Card]
 topics: [finance]
 cover: ./cover.jpg
 lang: zh
+related: [amex-debit-citic, amex-debit-cgbc]
 detailsAltered: true
 aiAssisted: true
 notion: 1343fe3de6dc80f6b79be55b982631a8
@@ -29,7 +30,7 @@ notion: 1343fe3de6dc80f6b79be55b982631a8
 
 隔间里面的工作人员非常客气，普通话说得也很好。所有文件里面只要了我的通行证，连其他文件资料甚至是小票都没有要求看。也没有问开户目的。很快地把我的信息录入完成，并很快就拿着挂号信和银行卡回到了我面前。整个过程非常高效，我从进门到拿到卡的时间不到半个小时。
 
-![汇丰](https://cdn.statically.io/gh/stvlynn/cloudimg@master/blog/2310/image.7d920cuepsw0.webp)
+![汇丰](./hsbc.webp)
 
 在整个过程中，汇丰的工作人员态度非常好，给我留下了深刻的印象。比较离谱的是我进银行都还没有说我来办理什么业务，他们就直接把我领去开户了。
 
@@ -41,7 +42,7 @@ notion: 1343fe3de6dc80f6b79be55b982631a8
 
 ::bookmark{href="https://maps.app.goo.gl/Q3Awwwhi24i5tEAM8"}
 
-![HSBC葵芳分行](https://cdn.statically.io/gh/stvlynn/cloudimg@master/blog/2310/image.1akka1gu17ts.webp)
+![HSBC葵芳分行](./hsbc-kwai-fong.avif)
 
 如果坐高铁去香港的话，从西九龙坐地铁换乘荃湾线，到葵芳下，出站后直行100米左右到商场的拐角处就能看到这家分行，门面比较小但里面空间比较大
 
@@ -60,7 +61,7 @@ notion: 1343fe3de6dc80f6b79be55b982631a8
 
 9:00开门后，工作人员会给每个人发叫号的小票，并且提前下好BOCHK和BOC Pay两个应用
 
-![中银叫号小票](https://cdn.statically.io/gh/stvlynn/cloudimg@master/blog/2310/image.9fwx4e7i8pk.webp)
+![中银叫号小票](./bochk-queue-ticket.webp)
 
 总的来说中银开户的过程比汇丰更规范（也就是说更严格），开户的过程中问了开户目的，并且要求出示通关小票
 
@@ -68,7 +69,7 @@ notion: 1343fe3de6dc80f6b79be55b982631a8
 
 好在最终也是丝滑下卡，当场工作人员就拿着挂号信和卡来了，并且告诉我要存1000hkd
 
-![中银香港借记卡](https://cdn.statically.io/gh/stvlynn/cloudimg@master/blog/2310/image.68grdqke0500.webp)
+![中银香港借记卡](./bochk-debit-card.webp)
 
 ## 位置
 

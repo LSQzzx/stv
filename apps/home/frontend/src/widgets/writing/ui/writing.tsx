@@ -1,28 +1,40 @@
-import { blogHomeUrl, type Post, postTitle, postUrl } from '@/entities/post'
+import { blogLocalePath } from '@stv/i18n'
+import { type Post, postUrl } from '@/entities/post'
 import { getCopy, LOCALE_META, type Locale } from '@/shared/i18n'
 import { formatDay } from '@/shared/lib'
 import { QuietLink, Section } from '@/shared/ui/section'
 
-/** The blog's latest posts, newest first, in the edition for the reader's language. */
+/** Localized headlines lead to the original articles. Indicate the language once when shared. */
 export function Writing({ posts, locale }: { posts: Post[]; locale: Locale }) {
-  const copy = getCopy(locale)
-  const lang = LOCALE_META[locale].htmlLang
+  const { writing } = getCopy(locale)
+  const chinese = posts.length > 0 && posts.every(({ lang }) => lang === 'zh')
   return (
     <Section
       id="writing"
-      title={copy.writing.title}
-      action={<QuietLink href={blogHomeUrl(locale)}>{copy.writing.all}</QuietLink>}
+      title={writing.title}
+      action={<QuietLink href={blogLocalePath(locale)}>{writing.all}</QuietLink>}
     >
+      {chinese && locale !== 'zh' && (
+        <p className="text-sm text-muted-foreground">{writing.original}</p>
+      )}
       <ul>
         {posts.map((post) => (
           <li key={post.slug}>
             <a
-              href={postUrl(post, locale)}
-              hrefLang={lang}
-              className="list-row flex items-baseline justify-between gap-6"
+              href={postUrl(post)}
+              hrefLang={LOCALE_META[post.lang].htmlLang}
+              className="list-row flex flex-col gap-1 min-[26rem]:flex-row min-[26rem]:items-baseline min-[26rem]:justify-between min-[26rem]:gap-6"
             >
-              <span lang={lang} className="line-clamp-2 min-w-0 sm:line-clamp-1">
-                {postTitle(post, locale)}
+              <span className="line-clamp-2 min-w-0 wrap-anywhere">
+                {post.title[locale]}
+                {!chinese && post.lang !== locale && (
+                  <span
+                    className="ml-2 text-sm text-muted-foreground"
+                    lang={LOCALE_META[post.lang].htmlLang}
+                  >
+                    {LOCALE_META[post.lang].name}
+                  </span>
+                )}
               </span>
               <time
                 dateTime={post.publishedAt.slice(0, 10)}
@@ -34,6 +46,10 @@ export function Writing({ posts, locale }: { posts: Post[]; locale: Locale }) {
           </li>
         ))}
       </ul>
+      <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1">
+        <QuietLink href={blogLocalePath(locale, '/archive/')}>{writing.archive}</QuietLink>
+        <QuietLink href={blogLocalePath(locale, '/#topics')}>{writing.topics}</QuietLink>
+      </div>
     </Section>
   )
 }

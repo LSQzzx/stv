@@ -1,26 +1,37 @@
 ---
 import { Image } from 'astro:assets';
-import { postPath, type Post } from '@entities/post';
+import type { Post } from '@entities/post';
 import { Icon } from '@shared/ui';
-import { localizePath, t, type Locale } from '@shared/i18n';
+import { languageTags, postContentPath, t, type Locale } from '@shared/i18n';
 
 interface Props {
   locale: Locale;
+  related: Post[];
   newer?: Post;
   older?: Post;
 }
 
-const { locale, newer, older } = Astro.props;
+const { locale, newer, older, related } = Astro.props;
 const items = [
   older && { post: older, label: t(locale, 'post.previous'), icon: 'ArrowLeft' as const, side: 'older' },
   newer && { post: newer, label: t(locale, 'post.next'), icon: 'ArrowRight' as const, side: 'newer' },
 ].filter((item) => !!item);
 ---
 
+{
+  related.length > 0 && (
+    <aside class="related">
+      <h2>{t(locale, 'post.related')}</h2>
+      {related.map(({ id, data }) => (
+        <a href={postContentPath(id, data.lang)} hreflang={languageTags[data.lang]}>{data.title[locale]}</a>
+      ))}
+    </aside>
+  )
+}
 <nav class="neighbours">
   {
     items.map(({ post, label, icon, side }) => (
-      <a class:list={['item', side]} href={localizePath(locale, postPath(post.id))}>
+      <a class:list={['item', side]} href={postContentPath(post.id, post.data.lang)} hreflang={languageTags[post.data.lang]}>
         <Image src={post.data.cover} alt="" widths={[160, 320]} sizes="120px" class="thumb" data-post-cover={post.id} />
         <span class="text">
           <span class="label">
@@ -36,6 +47,15 @@ const items = [
 
 <style>
   @reference "../../../app/styles/global.css";
+  .related {
+    max-width: calc(var(--measure) + 2 * var(--gutter));
+    margin: 3rem auto 0;
+    padding-inline: var(--gutter);
+  }
+  .related h2 { color: var(--muted-foreground); font-size: 14px; }
+  .related a { display: block; padding-block: 10px; overflow-wrap: anywhere; }
+  .related a:hover { color: var(--primary); }
+  .related + .neighbours { margin-top: 2rem; }
   .neighbours {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

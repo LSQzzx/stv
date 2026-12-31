@@ -1,8 +1,8 @@
 ---
 import { withTopic, type Post } from '@entities/post';
-import { topicMessage, type Topic } from '@entities/topic';
+import { topicDescription, topicMessage, type Topic } from '@entities/topic';
 import { t, type Locale } from '@shared/i18n';
-import { TopicBar } from '@widgets/topic-bar';
+import { IndexHeading, TopicBar } from '@widgets/topic-bar';
 import { PostGrid } from '@widgets/post-grid';
 
 interface Props {
@@ -15,9 +15,9 @@ const { locale, posts, topic } = Astro.props;
 const matching = withTopic(posts, topic);
 ---
 
-<!-- The chosen segment of the topic bar names the page, so its title is not repeated on screen. -->
 <section class="post-index page-column">
-  <h1 class="visually-hidden">{t(locale, topicMessage(topic))}</h1>
+  <IndexHeading title={t(locale, topicMessage(topic))} locale={locale} count={matching.length} />
+  <p class="max-w-measure text-pretty text-muted-foreground">{topicDescription(locale, topic)}</p>
   <TopicBar posts={posts} locale={locale} active={topic} />
   <PostGrid posts={matching} locale={locale} />
 </section>

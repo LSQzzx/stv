@@ -20,10 +20,14 @@ export function enableImageZoom(root: ParentNode, closeLabel: string): () => voi
 
 function zoom(image: HTMLImageElement, closeLabel: string) {
   const from = image.getBoundingClientRect();
-  const ratio = image.naturalWidth / image.naturalHeight;
+  // With a width-based srcset, naturalWidth reflects the selected slot, not the full image.
+  const sourceWidth = Number(image.getAttribute('width')) || image.naturalWidth;
+  const sourceHeight = Number(image.getAttribute('height')) || image.naturalHeight;
+  if (!sourceWidth || !sourceHeight) return;
+  const ratio = sourceWidth / sourceHeight;
   const maxW = innerWidth - MARGIN * 2;
   const maxH = innerHeight - MARGIN * 2;
-  const width = Math.min(maxW, maxH * ratio, image.naturalWidth);
+  const width = Math.min(maxW, maxH * ratio, sourceWidth);
   const height = width / ratio;
   const to = { left: (innerWidth - width) / 2, top: (innerHeight - height) / 2, width, height };
 
@@ -33,6 +37,12 @@ function zoom(image: HTMLImageElement, closeLabel: string) {
   overlay.ariaLabel = closeLabel;
   const clone = document.createElement('img');
   clone.src = image.currentSrc || image.src;
+  // Keep the decoded preview visible until the larger file is ready.
+  if (image.srcset && image.src !== image.currentSrc) {
+    const full = new Image();
+    full.onload = () => { if (clone.isConnected) clone.src = full.src; };
+    full.src = image.src;
+  }
   clone.alt = image.alt;
   clone.className = 'zoom-image';
   Object.assign(clone.style, { left: `${to.left}px`, top: `${to.top}px`, width: `${to.width}px`, height: `${to.height}px` });

@@ -1,3 +1,7 @@
 # @stv/home
 
-The React and Motion components for <https://stv.pm/>. Astro prerenders and hydrates them from `apps/blog`. The photo refresh script uses the Unsplash adapter under `backend/src`, while site builds read `photos.json`. See [local development](../../docs/operations/local-dev.md#updating-the-gallery). The avatar comes from GitHub's avatar host by login; notes and stories are GitHub issues read in the browser and closed by `pnpm expire:moments` once expired. See [the homepage](../../docs/project/home.md#notes-and-stories). `worker/` is the Telegram stories bot, a Worker that turns channel posts into stories; see [the homepage](../../docs/project/home.md#stories-from-telegram) and [its setup](../../docs/operations/deployment.md#stories-bot).
+Astro renders the [homepage](../../docs/project/home.md) at <https://stv.pm/> in English, Japanese and Chinese. The package root exports the static React page and its metadata. Only the avatar, playlist and photo wall hydrate, through the `/avatar`, `/player` and `/gallery` package entry points.
+
+- Site builds use the checked-in `photos.json`. See [refreshing the gallery](../../docs/operations/local-dev.md#updating-the-gallery) for the Unsplash adapter.
+- The browser loads the GitHub avatar and reads [notes and stories](../../docs/project/home.md#notes-and-stories) from GitHub issues. Run `pnpm expire:moments` to close expired issues.
+- `worker/` hosts the [Telegram stories bot](../../docs/project/home.md#stories-from-telegram). See [deployment](../../docs/operations/deployment.md#stories-bot) for setup.

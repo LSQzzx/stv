@@ -12,6 +12,7 @@ tags: [AI, Coding]
 topics: [agent, coding]
 cover: ./cover.jpg
 lang: zh
+related: [raft-untold-designs, powercontext-shared-memory-across-coding-agents]
 detailsAltered: true
 aiAssisted: true
 notion: 3163fe3de6dc81ea9db2c00346d6ef44

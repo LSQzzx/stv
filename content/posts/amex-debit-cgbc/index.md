@@ -23,7 +23,7 @@ notion: 1343fe3de6dc8025aedef8a6f7520887
 
 但看了一下兴业银行的运通卡卡板都不太好看,所以就申请了这张广发的Lucky卡
 
-![Lucky卡](https://res.cloudinary.com/di99byu6w/image/upload/v1675411897/blog.bebebe.be/202302/IMG_20230203_161011_tbzhka.jpg)
+![Lucky卡](./lucky-card.avif)
 
 2023.7.1 Update:中信银行也推出了美国运通借记卡，如果对卡面感兴趣请看这篇：[中信银行美国运通借记卡评测](/posts/amex-debit-citic)
 
@@ -39,13 +39,13 @@ notion: 1343fe3de6dc8025aedef8a6f7520887
 
 申请完成后再搜索"美国运通"从同一个地方进可以看到申请进度
 
-![申请](https://res.cloudinary.com/di99byu6w/image/upload/v1675412059/blog.bebebe.be/202302/IMG_20230203_161400_037_f8yhdr.jpg)
+![申请](./application.webp)
 
 # 激活
 
 申请完成后,14天之内会收到一封广发银行寄来的挂号信,打开里面就是这张卡了
 
-![挂号信](https://res.cloudinary.com/di99byu6w/image/upload/v1675411895/blog.bebebe.be/202302/IMG_20230203_160945_nwo5ya.jpg)
+![挂号信](./registered-mail.avif)
 
 之后拿着卡和身份证就可以去银行激活了
 
@@ -53,7 +53,7 @@ notion: 1343fe3de6dc8025aedef8a6f7520887
 
 然而我激活的经历并不顺利...
 
-![吐血](https://res.cloudinary.com/di99byu6w/image/upload/v1675416380/blog.bebebe.be/202302/tmp261F_z7duaa.png)
+![吐血](./payment-error.webp)
 
 ## 注意事项
 
@@ -73,7 +73,7 @@ notion: 1343fe3de6dc8025aedef8a6f7520887
 
 使用支付宝支付的时候是有返现的,虽然不多但蚊子腿也是肉
 
-![支付宝](https://res.cloudinary.com/di99byu6w/image/upload/v1675423036/blog.bebebe.be/202302/IMG_20230203_191628_xfqk83.jpg)
+![支付宝](./alipay.webp)
 
 简而言之,在国内使用和银联的卡是没有区别的,最大的区别就是不能在个别ATM存取款
 
@@ -83,7 +83,7 @@ notion: 1343fe3de6dc8025aedef8a6f7520887
 
 我的PayPal是美区的,使用起来没有问题
 
-![给Wikipedia捐了1刀](https://res.cloudinary.com/di99byu6w/image/upload/v1675423415/blog.bebebe.be/202302/photo_2023-02-03_19-23-20_nyhqzp.jpg)
+![给Wikipedia捐了1刀](./wikipedia-donation.webp)
 
 外区的Apple Pay和Steam是肯定不能用的,这两个都要求账户所在区的当地的银行卡
 

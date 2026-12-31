@@ -12,6 +12,7 @@ tags: [Essay]
 topics: [career]
 cover: ./cover.jpg
 lang: zh
+related: [open-source-gtm-ai-era]
 detailsAltered: true
 aiAssisted: true
 notion: 1b03fe3de6dc805f9718efc1d38237c8
@@ -27,16 +28,16 @@ notion: 1b03fe3de6dc805f9718efc1d38237c8
 
 不过，我最早入门 LLM 应用开发使用的是字节跳动的 Coze。当时做了一个单词应用，由于那个时候还不是很会前端，所以交互是用 Telegram bot 做的。当时获得了不少关注。后来在 LLM 应用开发方向也越来越熟练，上线了不少应用。<br /><s>后来也了解到 Coze 的不少功能是照搬 Dify 的，不过那个时候刚入门并不清楚来龙去脉。</s>
 
-![](./image.png)
+![](./image.png "在 Coze 里为 Telegram 单词机器人搭建的工作流")
 
 2024 年 7 月，我参加了第一次黑客松，当时黑客松做的应用仍然是单词 App，但因为赞助方之一是 Dify，于是就无缝切换到了 Dify。
 
 ::::columns
 :::column{ratio="50"}
-![](./6377a615-image.png)
+![](./6377a615-image.png "黑客松现场公布 NextWordApp 获得 Dify 赛道第三名")
 :::
 :::column{ratio="50"}
-![](./6a5be3e4-image.png)
+![](./6a5be3e4-image.png "NextWordApp 获得 GaiaNet 赛道三等奖")
 :::
 ::::
 
@@ -46,10 +47,10 @@ notion: 1b03fe3de6dc805f9718efc1d38237c8
 
 ::::columns
 :::column{ratio="50"}
-![](./IMG_2362.jpeg)
+![](./IMG_2362.jpeg "Dify 东京 Meetup 上的投影片写着「Go big after setting the scope.」")
 :::
 :::column{ratio="50"}
-![](./IMG_2360.jpeg)
+![](./IMG_2360.jpeg "Dify 东京 Meetup 展示的预约入口和一周会议日程")
 :::
 ::::
 
@@ -108,10 +109,10 @@ notion: 1b03fe3de6dc805f9718efc1d38237c8
 
 ::::columns
 :::column{ratio="68.75"}
-![](./6ca69ee19faf5d0967ae7bb3b01bb65f.jpeg)
+![](./6ca69ee19faf5d0967ae7bb3b01bb65f.jpeg "Dify 团队在雪地里拉着「Work Hard, Play Harder」横幅合影")
 :::
 :::column{ratio="31.25"}
-![](./IMG_4388.jpeg)
+![](./IMG_4388.jpeg "日本团建聚餐时举起的啤酒瓶")
 :::
 ::::
 

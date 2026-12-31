@@ -8,8 +8,11 @@ interface Envelope<T> {
 }
 
 /** The post's inline comments. */
-export async function fetchNotes(postId: string): Promise<Note[]> {
-  const response = await fetch(`${NOTES_API_PATH}?${new URLSearchParams({ post: postId })}`);
+export async function fetchNotes(postId: string, signal: AbortSignal): Promise<Note[]> {
+  const response = await fetch(`${NOTES_API_PATH}?${new URLSearchParams({ post: postId })}`, { signal });
+  if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) {
+    throw new Error(`Unexpected notes response: ${response.status}`);
+  }
   const body = (await response.json()) as Envelope<{ notes: Note[] }>;
   if (!body.success || !body.data) throw new Error(`notes: ${body.error?.code ?? response.status}`);
   return body.data.notes;

@@ -10,78 +10,66 @@ import {
   SkipBack,
   SkipForward
 } from 'lucide-react'
-import { motion, useReducedMotion } from 'motion/react'
-import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore
+} from 'react'
 import { clock, hasTranslation, showsTranslation, type Track } from '@/entities/playlist'
 import { getCopy, localePath, type Locale } from '@/shared/i18n'
-import { EASE_OUT } from '@/shared/lib'
 import { YouTubeMusicIcon } from '@/shared/ui/brand'
 import { usePlaylist } from '../model/use-playlist'
 
-/** How far ahead of the viewport to preload the YouTube iframe. */
-const PRELOAD_MARGIN = '400px'
 /** Where the sung line sits in the lyrics viewport, as a share of its height. */
 const LYRICS_FOCUS = 0.38
 const HOME_SOURCE_ID = 'home'
 
 const EXTERNAL_LINK = { target: '_blank', rel: 'noopener noreferrer' } as const
 
-const SERVER_SNAPSHOT: MusicPlayerSnapshot = {
-  tracks: [],
-  index: 0,
-  track: null,
-  source: null,
-  started: false,
-  playing: false,
-  error: false,
-  activeLyric: -1,
-  activeCardVisible: false,
-  currentTime: 0
+function subscribe(listener: () => void) {
+  return getMusicPlayerStore().subscribe(listener)
 }
 
-/**
- * The homepage playlist player, placed directly under the intro bio.
- * Connects to the site-wide persistent `MusicPlayerStore` so playback and the
- * floating bottom capsule continue uninterrupted across every route.
- */
+function homeSnapshot() {
+  const snapshot = getMusicPlayerStore().getSnapshot()
+  return snapshot.source?.id === HOME_SOURCE_ID ? snapshot : null
+}
+
+/** Return to the persistent queue even when the GitHub issues have changed. */
 export function HomeMusicPlayer({ locale }: { locale: Locale }) {
-  const tracks = usePlaylist()
-  if (tracks.length === 0) return null
-  return <PlaylistCard tracks={tracks} locale={locale} />
+  const snapshot = useSyncExternalStore(subscribe, homeSnapshot, () => null)
+  const playlist = usePlaylist(snapshot === null)
+  const tracks = snapshot?.tracks ?? playlist
+  const track = tracks[snapshot?.index ?? 0]
+  if (!track) return null
+  return <PlaylistCard tracks={tracks} track={track} locale={locale} snapshot={snapshot} />
 }
 
-function PlaylistCard({ tracks, locale }: { tracks: readonly Track[]; locale: Locale }) {
+interface PlaylistCardProps {
+  tracks: readonly Track[]
+  track: Track
+  locale: Locale
+  snapshot: MusicPlayerSnapshot | null
+}
+
+function PlaylistCard({ tracks, track, locale, snapshot }: PlaylistCardProps) {
   const copy = getCopy(locale).music
-  const reduceMotion = useReducedMotion()
   const titleId = useId()
   const playlistId = useId()
   const store = getMusicPlayerStore()
-
-  const snapshot = useSyncExternalStore(
-    useCallback((listener) => store.subscribe(listener), [store]),
-    () => store.getSnapshot(),
-    () => SERVER_SNAPSHOT
-  )
-
-  const isHomeActive = snapshot.source?.id === HOME_SOURCE_ID
-  const [localIndex, setLocalIndex] = useState(() =>
-    isHomeActive ? Math.min(snapshot.index, Math.max(tracks.length - 1, 0)) : 0
-  )
   const [playlistOpen, setPlaylistOpen] = useState(false)
-
-  const index = isHomeActive ? Math.min(snapshot.index, Math.max(tracks.length - 1, 0)) : localIndex
-  const track = tracks[index] ?? tracks[0]!
-  const started = isHomeActive && snapshot.started
-  const playing = isHomeActive && snapshot.playing
-  const error = isHomeActive && snapshot.error
-  const activeLyric = isHomeActive ? snapshot.activeLyric : -1
+  const { index = 0, started, playing, error, activeLyric = -1 } = snapshot ?? {}
+  const isHomeActive = snapshot !== null
 
   const hasMultiple = tracks.length > 1
   const lyrics = track.lyrics
   const lyricLang = lyrics && lyrics.lang !== 'und' ? lyrics.lang : undefined
-  const translated = lyrics ? hasTranslation(lyrics) : false
   const showTranslation =
-    translated && lyrics?.translationLang
+    lyrics?.translationLang && hasTranslation(lyrics)
       ? showsTranslation(lyrics.lang, lyrics.translationLang, locale)
       : false
 
@@ -89,159 +77,135 @@ function PlaylistCard({ tracks, locale }: { tracks: readonly Track[]; locale: Lo
   const sliderRef = useRef<HTMLInputElement>(null)
   const elapsedRef = useRef<HTMLSpanElement>(null)
   const lyricsViewportRef = useRef<HTMLDivElement>(null)
-  const lineRefs = useRef<(HTMLButtonElement | null)[]>([])
-  const draggingRef = useRef(false)
-  const cardVisibleRef = useRef(true)
-  const activeLyricRef = useRef(activeLyric)
-
-  useEffect(() => {
-    activeLyricRef.current = activeLyric
-  }, [activeLyric])
-
-  const updateProgressDom = useCallback((time: number, duration: number) => {
-    if (draggingRef.current) return
-    const slider = sliderRef.current
-    if (slider) {
-      slider.value = String(time)
-      slider.style.setProperty('--value', String(duration ? Math.min(time / duration, 1) : 0))
-    }
-    if (elapsedRef.current) {
-      elapsedRef.current.textContent = clock(time)
-    }
-  }, [])
-
-  const placeLyrics = useCallback((lineIndex: number) => {
-    const viewport = lyricsViewportRef.current
-    if (!viewport) return
-    const line = lineRefs.current[Math.max(lineIndex, 0)]
-    if (!line) return
-    const offset = viewport.clientHeight * LYRICS_FOCUS - (line.offsetTop + line.offsetHeight / 2)
-    viewport.style.setProperty(
-      '--offset',
-      `${Math.min(offset, viewport.clientHeight * LYRICS_FOCUS)}px`
-    )
-  }, [])
-
-  const handleReturn = useCallback(() => {
-    cardRef.current?.scrollIntoView({
-      behavior: reduceMotion ? 'instant' : 'smooth',
-      block: 'center'
-    })
-    cardRef.current?.querySelector<HTMLButtonElement>('[data-home-music-play]')?.focus({
-      preventScroll: true
-    })
-  }, [reduceMotion])
-
-  const source = useCallback(() => ({ id: HOME_SOURCE_ID, href: localePath(locale) }), [locale])
-
-  // Subscribe to high-frequency playback time updates without re-rendering React every frame.
-  useEffect(() => {
-    if (isHomeActive) {
-      updateProgressDom(snapshot.currentTime, track.duration)
-    } else {
-      updateProgressDom(0, track.duration)
-    }
-
-    return store.subscribeTime((time, duration) => {
-      const current = store.getSnapshot()
-      if (current.source?.id === HOME_SOURCE_ID && current.track?.id === track.id) {
-        updateProgressDom(time, duration || track.duration)
-      }
-    })
-  }, [isHomeActive, snapshot.currentTime, store, track.duration, track.id, updateProgressDom])
-
-  // Preload iframe when card nears viewport (only if nothing else is playing),
-  // and sync card visibility to the persistent dock.
-  useEffect(() => {
-    const card = cardRef.current
-    if (!card) return
-
-    const preload = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) {
-          store.preload(tracks, index, source())
-          preload.disconnect()
-        }
-      },
-      { rootMargin: PRELOAD_MARGIN }
-    )
-
-    const visibility = new IntersectionObserver(([entry]) => {
-      if (!entry) return
-      cardVisibleRef.current = entry.isIntersecting
-      store.setCardVisibility(HOME_SOURCE_ID, track.id, entry.isIntersecting, handleReturn)
-    })
-
-    preload.observe(card)
-    visibility.observe(card)
-    store.setCardVisibility(HOME_SOURCE_ID, track.id, cardVisibleRef.current, handleReturn)
-
-    return () => {
-      preload.disconnect()
-      visibility.disconnect()
-      store.clearCard(HOME_SOURCE_ID)
-    }
-  }, [handleReturn, index, source, store, track.id, tracks])
-
-  // Keep the active lyric line positioned as it changes or as the viewport resizes.
-  useEffect(() => {
-    placeLyrics(activeLyric)
-  }, [activeLyric, index, placeLyrics])
-
-  useEffect(() => {
-    const viewport = lyricsViewportRef.current
-    if (!viewport) return
-    const observer = new ResizeObserver(() => placeLyrics(activeLyricRef.current))
-    observer.observe(viewport)
-    return () => observer.disconnect()
-  }, [index, placeLyrics])
-
-  useEffect(() => {
-    lineRefs.current = []
-  }, [track.id])
-
-  const selectTrack = useCallback(
-    (nextIndex: number, autoPlay: boolean) => {
-      const wrapped = ((nextIndex % tracks.length) + tracks.length) % tracks.length
-      setLocalIndex(wrapped)
-      const nextTrack = tracks[wrapped]
-      if (!nextTrack) return
-      store.playSource(tracks, wrapped, source(), autoPlay)
-      store.setCardVisibility(HOME_SOURCE_ID, nextTrack.id, cardVisibleRef.current, handleReturn)
-    },
-    [handleReturn, source, store, tracks]
-  )
-
-  const togglePlay = useCallback(() => {
-    if (store.getSnapshot().source?.id === HOME_SOURCE_ID) {
-      store.togglePlay()
-      return
-    }
-    store.playSource(tracks, index, source(), true)
-    store.setCardVisibility(HOME_SOURCE_ID, track.id, cardVisibleRef.current, handleReturn)
-  }, [handleReturn, index, source, store, track.id, tracks])
+  const selectTrack = (nextIndex: number, autoPlay: boolean) => {
+    store.playSource(tracks, nextIndex, { id: HOME_SOURCE_ID, href: localePath(locale) }, autoPlay)
+  }
+  const togglePlay = () => {
+    if (homeSnapshot()) store.togglePlay()
+    else selectTrack(index, true)
+  }
 
   const seek = useCallback(
     (seconds: number) => {
-      store.seek(seconds, { tracks, index, source: source() })
-      store.setCardVisibility(HOME_SOURCE_ID, track.id, cardVisibleRef.current, handleReturn)
+      store.seek(seconds, {
+        tracks,
+        index,
+        source: { id: HOME_SOURCE_ID, href: localePath(locale) }
+      })
     },
-    [handleReturn, index, source, store, track.id, tracks]
+    [store, tracks, index, locale]
   )
 
+  // Native change commits once on release. React onChange would seek on every
+  // pointer move. Playback position is painted at the precision of the slider.
+  useEffect(() => {
+    const slider = sliderRef.current
+    const elapsed = elapsedRef.current
+    if (!slider || !elapsed) return
+    let editing = false
+    let lastTick = -1
+    const update = (time: number) => {
+      const tick = Math.round(time * 10)
+      if (tick === lastTick) return
+      lastTick = tick
+      if (!editing) slider.value = String(time)
+      slider.style.setProperty(
+        '--value',
+        String(track.duration ? Math.min(time / track.duration, 1) : 0)
+      )
+      const label = clock(time)
+      if (elapsed.textContent !== label) {
+        elapsed.textContent = label
+        slider.setAttribute('aria-valuetext', label)
+      }
+    }
+    const preview = () => {
+      editing = true
+      update(slider.valueAsNumber)
+    }
+    const commit = () => {
+      editing = false
+      seek(slider.valueAsNumber)
+    }
+    const restore = () => {
+      editing = false
+      update(homeSnapshot()?.currentTime ?? 0)
+    }
+    restore()
+    slider.addEventListener('input', preview)
+    slider.addEventListener('change', commit)
+    slider.addEventListener('pointercancel', restore)
+    const unsubscribe = isHomeActive
+      ? store.subscribeTime((time) => {
+          if (!editing && homeSnapshot()?.track === track) update(time)
+        })
+      : undefined
+    return () => {
+      unsubscribe?.()
+      slider.removeEventListener('input', preview)
+      slider.removeEventListener('change', commit)
+      slider.removeEventListener('pointercancel', restore)
+    }
+  }, [isHomeActive, store, track, seek])
+
+  // Register the card without creating a YouTube iframe before interaction.
+  useEffect(() => {
+    const card = cardRef.current
+    if (!card) return
+    const handleReturn = () => {
+      card.scrollIntoView({
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+        block: 'center'
+      })
+      card
+        .querySelector<HTMLButtonElement>('[data-home-music-play]')
+        ?.focus({ preventScroll: true })
+    }
+    let active = true
+    const visibility = new IntersectionObserver(([entry]) => {
+      if (!active || !entry) return
+      store.setCardVisibility(HOME_SOURCE_ID, track.id, entry.isIntersecting, handleReturn)
+    })
+    visibility.observe(card)
+    return () => {
+      active = false
+      visibility.disconnect()
+      store.clearCard(HOME_SOURCE_ID)
+    }
+  }, [store, track.id])
+
+  // Read the committed DOM. This also works immediately after a track change,
+  // without retaining an array of references to the previous song's lines.
+  const placeLyrics = useCallback(() => {
+    const viewport = lyricsViewportRef.current
+    if (!viewport) return
+    const line =
+      viewport.querySelector<HTMLElement>('[aria-current]') ??
+      viewport.querySelector<HTMLElement>('button')
+    if (!line) return
+    const offset = viewport.clientHeight * LYRICS_FOCUS - (line.offsetTop + line.offsetHeight / 2)
+    viewport.style.setProperty('--offset', `${offset}px`)
+  }, [])
+
+  useLayoutEffect(placeLyrics, [activeLyric, started, track, placeLyrics])
+  useEffect(() => {
+    const viewport = lyricsViewportRef.current
+    if (!viewport || !started) return
+    const observer = new ResizeObserver(placeLyrics)
+    observer.observe(viewport)
+    if (viewport.firstElementChild) observer.observe(viewport.firstElementChild)
+    return () => observer.disconnect()
+  }, [started, track, placeLyrics])
+
   return (
-    <motion.section
+    <section
       ref={cardRef}
       className="home-player mt-8 material-panel"
       data-material="raised"
       data-started={started ? '' : undefined}
       data-playing={playing ? '' : undefined}
       data-error={error ? '' : undefined}
-      data-show-translation={showTranslation ? '' : undefined}
       aria-labelledby={titleId}
-      initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: reduceMotion ? 0.15 : 0.45, ease: EASE_OUT }}
     >
       <div className="home-player-head">
         <div className="home-player-art">
@@ -270,7 +234,7 @@ function PlaylistCard({ tracks, locale }: { tracks: readonly Track[]; locale: Lo
               type="button"
               className="home-player-skip"
               aria-label={copy.previous}
-              onClick={() => selectTrack(index - 1, playing || started)}
+              onClick={() => selectTrack(index - 1, Boolean(playing || started))}
             >
               <SkipBack className="size-4 fill-current" aria-hidden="true" />
             </button>
@@ -292,7 +256,7 @@ function PlaylistCard({ tracks, locale }: { tracks: readonly Track[]; locale: Lo
               type="button"
               className="home-player-skip"
               aria-label={copy.next}
-              onClick={() => selectTrack(index + 1, playing || started)}
+              onClick={() => selectTrack(index + 1, Boolean(playing || started))}
             >
               <SkipForward className="size-4 fill-current" aria-hidden="true" />
             </button>
@@ -318,19 +282,7 @@ function PlaylistCard({ tracks, locale }: { tracks: readonly Track[]; locale: Lo
           step={0.1}
           defaultValue={0}
           aria-label={copy.seek}
-          onInput={(event) => {
-            draggingRef.current = true
-            const value = Number(event.currentTarget.value)
-            event.currentTarget.style.setProperty(
-              '--value',
-              String(track.duration ? value / track.duration : 0)
-            )
-            if (elapsedRef.current) elapsedRef.current.textContent = clock(value)
-          }}
-          onChange={(event) => {
-            draggingRef.current = false
-            seek(Number(event.currentTarget.value))
-          }}
+          aria-valuetext={clock(0)}
         />
         <span className="home-player-time tabular-nums">{clock(track.duration)}</span>
       </div>
@@ -338,7 +290,7 @@ function PlaylistCard({ tracks, locale }: { tracks: readonly Track[]; locale: Lo
       <p className="home-player-unavailable">{copy.unavailable}</p>
 
       {lyrics && (
-        <div className="home-player-lyrics-fold">
+        <div className="home-player-lyrics-fold" inert={!started}>
           <div className="home-player-fold-inner">
             <div
               ref={lyricsViewportRef}
@@ -347,38 +299,36 @@ function PlaylistCard({ tracks, locale }: { tracks: readonly Track[]; locale: Lo
               aria-label={copy.lyrics}
             >
               <ol className="home-player-lines">
-                {lyrics.lines.map((line, lineIndex) => (
-                  <li key={`${track.id}-${lineIndex}-${line.time}`}>
-                    <button
-                      ref={(element) => {
-                        lineRefs.current[lineIndex] = element
-                      }}
-                      type="button"
-                      className={line.text ? 'home-player-line' : 'home-player-line gap'}
-                      tabIndex={-1}
-                      aria-current={activeLyric === lineIndex ? 'true' : undefined}
-                      onClick={() => seek(line.time)}
-                    >
-                      {line.text ? (
-                        <>
-                          <span className="home-player-line-text" lang={lyricLang}>
-                            {line.text}
-                          </span>
-                          {translated && line.translation && (
-                            <span
-                              className="home-player-line-translation"
-                              lang={lyrics.translationLang}
-                            >
-                              {line.translation}
+                {started &&
+                  lyrics.lines.map((line, lineIndex) => (
+                    <li key={`${track.id}-${lineIndex}-${line.time}`}>
+                      <button
+                        type="button"
+                        className={line.text ? 'home-player-line' : 'home-player-line gap'}
+                        tabIndex={-1}
+                        aria-current={activeLyric === lineIndex ? 'true' : undefined}
+                        onClick={() => seek(line.time)}
+                      >
+                        {line.text ? (
+                          <>
+                            <span className="home-player-line-text" lang={lyricLang}>
+                              {line.text}
                             </span>
-                          )}
-                        </>
-                      ) : (
-                        <span aria-hidden="true">···</span>
-                      )}
-                    </button>
-                  </li>
-                ))}
+                            {showTranslation && line.translation && (
+                              <span
+                                className="home-player-line-translation"
+                                lang={lyrics.translationLang}
+                              >
+                                {line.translation}
+                              </span>
+                            )}
+                          </>
+                        ) : (
+                          <span aria-hidden="true">···</span>
+                        )}
+                      </button>
+                    </li>
+                  ))}
               </ol>
             </div>
           </div>
@@ -407,7 +357,7 @@ function PlaylistCard({ tracks, locale }: { tracks: readonly Track[]; locale: Lo
             </span>
           </button>
 
-          <div id={playlistId} className="home-player-playlist-fold">
+          <div id={playlistId} className="home-player-playlist-fold" inert={!playlistOpen}>
             <div className="home-player-fold-inner">
               <ol className="home-player-playlist-list">
                 {tracks.map((item, itemIndex) => {
@@ -429,6 +379,7 @@ function PlaylistCard({ tracks, locale }: { tracks: readonly Track[]; locale: Lo
                         <span className="home-player-playlist-thumb">
                           {item.artwork && (
                             <img
+                              loading="lazy"
                               src={item.artwork.src}
                               width={32}
                               height={32}
@@ -453,6 +404,6 @@ function PlaylistCard({ tracks, locale }: { tracks: readonly Track[]; locale: Lo
           </div>
         </div>
       )}
-    </motion.section>
+    </section>
   )
 }

@@ -12,6 +12,7 @@ tags: [LLM]
 topics: [coding, self-hosting]
 cover: ./cover.jpg
 lang: zh
+related: [LLM-finetune]
 detailsAltered: true
 aiAssisted: true
 notion: 1333fe3de6dc80368408c39e1cb95758
@@ -105,11 +106,11 @@ ollama默认是11434端口，如果你不确定就再执行一下./ollama serve 
 
 这个时候别慌，打开ngrok dashboard，endpoints，里面有url
 
-![ngrok endpoints](https://blog.stv.lol/usr/uploads/2024/05/323233420.png)
+复制对应端点的 HTTPS 地址。公网端点请先设置访问控制，用完关闭。
 
-然后如果你有ios/mac设备的话去app store下一个Enchanted，按这个填就行
+在 iOS 或 macOS 上，可以从 App Store 安装 Enchanted。
 
-![Enchanted](https://blog.stv.lol/usr/uploads/2024/05/3563817642.png)
+把刚才的地址填入 Enchanted 的 Ollama 服务器设置。
 
 # FAQ
 

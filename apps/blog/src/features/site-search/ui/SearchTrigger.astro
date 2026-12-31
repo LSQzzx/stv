@@ -1,0 +1,15 @@
+---
+import { IconButton } from '@astrafoundry/design/ui';
+import { Icon } from '@shared/ui';
+import { t, type Locale } from '@shared/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const label = t(Astro.props.locale, 'search.open');
+---
+
+<IconButton variant="ghost" label={label} title={label} aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K /" data-search-open="">
+  <Icon name="Search" size={17} />
+</IconButton>

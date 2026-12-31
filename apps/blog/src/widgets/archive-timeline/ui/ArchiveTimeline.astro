@@ -1,8 +1,8 @@
 ---
 import { getImage } from 'astro:assets';
-import { groupByYear, monthlyCounts, postPath, type Post } from '@entities/post';
+import { groupByYear, monthlyCounts, type Post } from '@entities/post';
 import { topicMessage } from '@entities/topic';
-import { formatDate, isoDate, localizePath, t, type Locale } from '@shared/i18n';
+import { formatDate, isoDate, languageTags, postContentPath, t, type Locale } from '@shared/i18n';
 
 interface Props {
   posts: Post[];
@@ -12,13 +12,16 @@ interface Props {
 const { posts, locale } = Astro.props;
 const years = groupByYear(posts);
 const months = monthlyCounts(posts);
-const peak = Math.max(...months.map(({ count }) => count));
+const peak = Math.max(1, ...months.map(({ count }) => count));
 const previews = new Map(
   await Promise.all(posts.map(async (post) => [post.id, (await getImage({ src: post.data.cover, width: 360, format: 'webp' })).src] as const)),
 );
 ---
 
 <div class="archive" data-archive>
+  <nav aria-label={t(locale, 'archive.years')} class="flex flex-wrap gap-x-6 text-sm tabular">
+    {years.map(([year]) => <a class="inline-flex min-h-11 items-center text-muted-foreground hover:text-foreground" href={`#y${year}`}>{year}</a>)}
+  </nav>
   <figure class="chart" aria-label={t(locale, 'archive.months')}>
     <ol class="bars">
       {
@@ -36,12 +39,12 @@ const previews = new Map(
       <section class="year-group" id={`y${year}`}>
         <h2 class="year-title tabular">
           {year}
-          <span class="count">{t(locale, 'archive.count', { n: items.length })}</span>
+          <span class="count">{t(locale, items.length === 1 ? 'archive.single' : 'archive.count', { n: items.length })}</span>
         </h2>
         <ol class="rows">
           {items.map((post) => (
             <li>
-              <a class="row" href={localizePath(locale, postPath(post.id))} data-preview={previews.get(post.id)}>
+              <a class="row" href={postContentPath(post.id, post.data.lang)} hreflang={languageTags[post.data.lang]} data-preview={previews.get(post.id)}>
                 <time datetime={isoDate(post.data.date)} class="date tabular">{formatDate(post.data.date, locale, 'short')}</time>
                 <span class="title">{post.data.title[locale]}</span>
                 <span class="topic">{t(locale, topicMessage(post.data.topics[0]))}</span>
@@ -66,7 +69,7 @@ const previews = new Map(
   .bars {
     display: flex;
     align-items: flex-end;
-    gap: 2px;
+    gap: clamp(0px, 0.3vw, 2px);
     height: 120px;
     padding-bottom: 26px;
     border-bottom: 1px solid var(--border);
@@ -119,7 +122,7 @@ const previews = new Map(
     gap: 24px;
     padding-block: 28px;
     border-top: 1px solid var(--border);
-    scroll-margin-top: var(--header-height);
+    min-width: 0;
   }
   .year-title {
     position: sticky;
@@ -155,6 +158,7 @@ const previews = new Map(
   .title {
     font-size: 16px;
     line-height: 1.5;
+    overflow-wrap: anywhere;
   }
   .topic {
     font-size: 12.5px;
@@ -189,7 +193,7 @@ const previews = new Map(
   }
   @media (max-width: 720px) {
     .year-group {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 8px;
     }
     .year-title {
@@ -200,6 +204,13 @@ const previews = new Map(
     }
     .row {
       grid-template-columns: 46px minmax(0, 1fr);
+      gap: 8px;
+    }
+    .title {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
     .topic,
     .preview {
@@ -217,32 +228,38 @@ const previews = new Map(
   // A small cover preview follows the pointer over the list, trailing it a little.
   onPageLoad(() => {
     const root = document.querySelector<HTMLElement>('[data-archive]');
-    if (!root || !matchMedia('(hover: hover)').matches) return;
+    if (!root || prefersReducedMotion()) return;
+    const enabled = matchMedia('(hover: hover) and (width > 720px)');
     const card = root.querySelector<HTMLElement>('[data-preview-card]')!;
     const image = card.querySelector('img')!;
     const target = { x: 0, y: 0 };
     const position = { x: 0, y: 0 };
     let frame = 0;
-    const reduced = prefersReducedMotion();
+
 
     const tick = () => {
       const dx = target.x - position.x;
-      position.x += dx * (reduced ? 1 : FOLLOW);
-      position.y += (target.y - position.y) * (reduced ? 1 : FOLLOW);
+      position.x += dx * FOLLOW;
+      position.y += (target.y - position.y) * FOLLOW;
       card.style.setProperty('--x', `${position.x}px`);
       card.style.setProperty('--y', `${position.y}px`);
       card.style.setProperty('--r', `${Math.max(-6, Math.min(6, dx * 0.08))}deg`);
       frame = Math.abs(dx) > 0.5 || Math.abs(target.y - position.y) > 0.5 ? requestAnimationFrame(tick) : 0;
     };
+    const hide = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      delete card.dataset.shown;
+    };
     const onMove = (event: PointerEvent) => {
+      if (!enabled.matches || event.pointerType === 'touch') return;
       const row = (event.target as HTMLElement).closest<HTMLAnchorElement>('[data-preview]');
-      if (!row) {
-        delete card.dataset.shown;
-        return;
-      }
+      if (!row) return hide();
       if (image.getAttribute('src') !== row.dataset.preview) image.src = row.dataset.preview!;
-      target.x = event.clientX + OFFSET.x;
-      target.y = event.clientY + OFFSET.y;
+      target.x = event.clientX + OFFSET.x + 220 <= innerWidth
+        ? event.clientX + OFFSET.x
+        : event.clientX - OFFSET.x - 220;
+      target.y = Math.max(0, Math.min(event.clientY + OFFSET.y, innerHeight - 150));
       if (!('shown' in card.dataset)) {
         position.x = target.x;
         position.y = target.y;
@@ -250,13 +267,15 @@ const previews = new Map(
       card.dataset.shown = '';
       frame ||= requestAnimationFrame(tick);
     };
-    const hide = () => delete card.dataset.shown;
-    root.addEventListener('pointermove', onMove);
-    root.addEventListener('pointerleave', hide);
-    addEventListener('scroll', hide, { passive: true });
+    const controller = new AbortController();
+    const { signal } = controller;
+    root.addEventListener('pointermove', onMove, { signal });
+    root.addEventListener('pointerleave', hide, { signal });
+    enabled.addEventListener('change', hide, { signal });
+    addEventListener('scroll', hide, { passive: true, signal });
     return () => {
-      cancelAnimationFrame(frame);
-      removeEventListener('scroll', hide);
+      hide();
+      controller.abort();
     };
   });
 </script>

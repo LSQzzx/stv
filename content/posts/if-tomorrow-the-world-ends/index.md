@@ -13,6 +13,7 @@ topics: [essays, career, industry]
 icon: 🌇
 cover: ./cover.png
 lang: zh
+related: [when-agents-take-over-efficiency]
 detailsAltered: true
 aiAssisted: true
 ---

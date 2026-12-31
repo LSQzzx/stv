@@ -21,11 +21,11 @@ Telegram有个即时预览的功能，可以以阅读格式的页面形式加载
 
 Telegram自己的Blog，以及主流内容平台（比如wikipedia, Medium, 知乎都有人做了适配）
 
-![Telegram Blog](https://s2.loli.net/2023/08/27/b2C6M4Q8FXsISf3.png)
+![Telegram Blog](./telegram-blog.webp)
 
-![页面适配后](https://s2.loli.net/2023/08/27/TbQ3i6FsEfgBoaj.png)
+![页面适配后](./instant-view.webp)
 
-![页面适配前](https://s2.loli.net/2023/08/27/EaRi8dGc3Ol4syP.png)
+![页面适配前](./standard-page.webp)
 
 但直到今天一番研究才知道适配工作要在instant view上面写规则，并且提交审核
 
@@ -47,7 +47,7 @@ Telegram自己的Blog，以及主流内容平台（比如wikipedia, Medium, 知�
 
 随便点一篇博客的文章即可开始编辑规则
 
-![编辑页面](https://s2.loli.net/2023/08/27/6MZoXm2pF3l7DNR.png)
+![编辑页面](./template-editor.webp)
 
 本站用的规则如下：
 
@@ -117,7 +117,7 @@ published_date: //time
 
 之后回到<b>My Templates</b>页面就可以看到<b>Submit</b>按钮亮了，就可以提交审核了
 
-![Submit](https://s2.loli.net/2023/08/27/PfJGtDqWyNbFsxI.png)
+![Submit](./submission.webp)
 
 在通过审核之前，你也可以通过Telegram的固定链接来预览Instant View效果
 

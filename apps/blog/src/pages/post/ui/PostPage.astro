@@ -47,7 +47,9 @@ const { newer, older } = neighbours(posts, post.id);
   </div>
 </article>
 <ArticleHighlights locale={locale} postId={post.id} />
-<PostNeighbours locale={locale} newer={newer} older={older} />
+<PostNeighbours locale={locale} newer={newer} older={older}
+  related={posts.filter(({ id }) => post.data.related.includes(id) && id !== newer?.id && id !== older?.id)}
+/>
 <PostComments locale={locale} term={post.id} />
 
 <style>

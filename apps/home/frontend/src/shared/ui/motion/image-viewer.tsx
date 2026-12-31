@@ -21,11 +21,12 @@ import {
   useContext,
   useId,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState
 } from 'react'
 import { createPortal } from 'react-dom'
-import { cn, EASE_DRAWER, EASE_OUT, SPRING_LAYOUT, SPRING_PRESS, useIsClient } from '@/shared/lib'
+import { cn, EASE_DRAWER, EASE_OUT, SPRING_LAYOUT, SPRING_PRESS } from '@/shared/lib'
 import { PresenceGate } from './presence-gate'
 import { useModalScope } from './use-modal-scope'
 
@@ -99,20 +100,6 @@ function useViewerContext(part: string) {
   return context
 }
 
-/** Selection and navigation for custom viewer chrome. */
-export function useImageViewer() {
-  const { images, value, image, index, select, move } = useViewerContext('useImageViewer')
-  return {
-    images,
-    value,
-    image,
-    index,
-    close: () => select(null),
-    previous: () => move(-1),
-    next: () => move(1)
-  }
-}
-
 export interface ImageViewerProps {
   images: ImageViewerImage[]
   labels: ImageViewerLabels
@@ -128,8 +115,8 @@ export function ImageViewer({ images, labels, defaultValue = null, children }: I
   const image = images[index]
   const groupId = useId()
   const reduce = useReducedMotion() ?? false
-  if (new Set(images.map((item) => item.id)).size !== images.length)
-    throw new Error('ImageViewer requires unique image ids.')
+  const unique = useMemo(() => new Set(images.map(({ id }) => id)).size, [images])
+  if (unique !== images.length) throw new Error('ImageViewer requires unique image ids.')
   // Drop removed identities instead of letting a re-added image reopen a session.
   if (value !== null && index < 0) setValue(null)
   const move = (direction: -1 | 1) => {
@@ -145,45 +132,50 @@ export function ImageViewer({ images, labels, defaultValue = null, children }: I
   )
 }
 
-export function ImageViewerGallery({ className, ...props }: ComponentPropsWithRef<'section'>) {
+export function ImageViewerGallery({ className, ...props }: ComponentPropsWithRef<'div'>) {
   const { labels } = useViewerContext('ImageViewerGallery')
-  return <section aria-label={labels.gallery} {...props} className={className} />
+  return <div role="group" aria-label={labels.gallery} {...props} className={className} />
 }
 
-export interface ImageViewerThumbnailProps extends Omit<HTMLMotionProps<'button'>, 'children'> {
-  imageId: string
+export interface ImageViewerThumbnailProps extends Omit<HTMLMotionProps<'a'>, 'children' | 'href'> {
+  image: ImageViewerImage
   imageClassName?: string
   children?: ReactNode
 }
 
 /** The image keeps its shared-layout identity when the trigger is customised. */
 export function ImageViewerThumbnail({
-  imageId,
+  image,
   className,
   imageClassName,
   children,
   onClick,
-  disabled,
   style,
   ...props
 }: ImageViewerThumbnailProps) {
-  const { images, value, labels, groupId, reduce, select } =
-    useViewerContext('ImageViewerThumbnail')
-  const image = images.find((item) => item.id === imageId)
-  if (!image) throw new Error(`ImageViewerThumbnail: unknown image id "${imageId}".`)
+  const { value, labels, groupId, reduce, select } = useViewerContext('ImageViewerThumbnail')
   return (
-    <motion.button
-      type="button"
+    <motion.a
+      href={image.src}
       aria-label={labels.open(image.alt)}
       whileTap={reduce ? undefined : { scale: 0.98 }}
       transition={SPRING_PRESS}
       {...props}
-      disabled={disabled}
       aria-haspopup="dialog"
       aria-expanded={image.id === value}
       onClick={(event) => {
         onClick?.(event)
-        if (!event.defaultPrevented && !disabled) select(image.id)
+        if (
+          event.defaultPrevented ||
+          event.button !== 0 ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.shiftKey ||
+          event.altKey
+        )
+          return
+        event.preventDefault()
+        select(image.id)
       }}
       style={{ backgroundColor: image.placeholder, ...style }}
       className={cn(
@@ -195,8 +187,12 @@ export function ImageViewerThumbnail({
         layoutId={reduce ? undefined : `${groupId}-${image.id}`}
         src={image.thumbnailSrc ?? image.src}
         srcSet={image.thumbnailSrcSet}
-        sizes={image.thumbnailSrcSet ? '(min-width: 1024px) 320px, 50vw' : undefined}
-        alt=""
+        sizes={
+          image.thumbnailSrcSet
+            ? '(min-width: 56rem) 275px, (min-width: 40rem) calc((100vw - 72px) / 3), calc((100vw - 52px) / 2)'
+            : undefined
+        }
+        alt={image.alt}
         width={image.width}
         height={image.height}
         loading="lazy"
@@ -206,7 +202,7 @@ export function ImageViewerThumbnail({
         className={cn('block h-auto w-full', imageClassName)}
       />
       {children}
-    </motion.button>
+    </motion.a>
   )
 }
 
@@ -275,16 +271,14 @@ export interface ImageViewerContentProps {
 export function ImageViewerContent({ className, renderCaption }: ImageViewerContentProps) {
   const context = useViewerContext('ImageViewerContent')
   const { image, index, labels, groupId, reduce, select, move } = context
-  const mounted = useIsClient()
-  const portal = useRef<HTMLDivElement>(null)
   const panel = useRef<HTMLDivElement>(null)
-  useModalScope(mounted && Boolean(image), portal, panel, () => select(null))
+  const portal = useModalScope(Boolean(image), panel, () => select(null))
   const selectedId = image?.id
   const previousId = useRef<string | undefined>(undefined)
   useLayoutEffect(() => {
     const previous = previousId.current
-    previousId.current = mounted ? selectedId : undefined
-    if (!mounted || !selectedId || !previous || !panel.current) return
+    previousId.current = selectedId
+    if (!selectedId || !previous || !panel.current) return
     const focused = document.activeElement
     if (
       !panel.current.contains(focused) ||
@@ -296,100 +290,96 @@ export function ImageViewerContent({ className, renderCaption }: ImageViewerCont
         preventScroll: true
       })
     }
-  }, [mounted, selectedId])
-  if (!mounted) return null
+  }, [selectedId])
+  if (!portal) return null
   return createPortal(
-    <div ref={portal}>
-      <AnimatePresence>
-        {image && (
-          <PresenceGate>
-            {({ isPresent, gate }) => (
-              <ViewerContext.Provider value={context}>
-                <motion.button
-                  {...gate}
-                  type="button"
-                  tabIndex={-1}
-                  aria-hidden="true"
-                  onClick={() => select(null)}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: reduce ? 0.1 : 0.18, ease: EASE_OUT }}
-                  className="fixed inset-0 z-[100] h-full w-full bg-black/90"
-                />
+    <AnimatePresence>
+      {image && (
+        <PresenceGate>
+          {({ isPresent, gate }) => (
+            <ViewerContext.Provider value={context}>
+              <motion.button
+                {...gate}
+                type="button"
+                tabIndex={-1}
+                aria-hidden="true"
+                onClick={() => select(null)}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: reduce ? 0.1 : 0.18, ease: EASE_OUT }}
+                className="fixed inset-0 z-[100] h-full w-full bg-black/90"
+              />
+              <div
+                inert={!isPresent}
+                className="pointer-events-none fixed inset-3 z-[101] sm:inset-6"
+              >
                 <div
-                  inert={!isPresent}
-                  className="pointer-events-none fixed inset-3 z-[101] sm:inset-6"
+                  {...gate}
+                  ref={panel}
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label={labels.gallery}
+                  tabIndex={-1}
+                  className={cn('flex h-full flex-col outline-none', className)}
+                  onPointerDownCapture={(event) => {
+                    const target = event.target
+                    if (
+                      target instanceof Element &&
+                      !target.closest('button, a, input, select, textarea, [data-lightbox-content]')
+                    ) {
+                      event.preventDefault()
+                      select(null)
+                    }
+                  }}
+                  onKeyDown={(event) => {
+                    if (
+                      event.defaultPrevented ||
+                      event.altKey ||
+                      event.ctrlKey ||
+                      event.metaKey ||
+                      event.shiftKey
+                    )
+                      return
+                    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+                      event.preventDefault()
+                      move(event.key === 'ArrowLeft' ? -1 : 1)
+                    }
+                  }}
                 >
                   <div
-                    {...gate}
-                    ref={panel}
-                    role="dialog"
-                    aria-modal="true"
-                    aria-label={labels.gallery}
-                    tabIndex={-1}
-                    className={cn('flex h-full flex-col outline-none', className)}
-                    onPointerDownCapture={(event) => {
-                      const target = event.target
-                      if (
-                        target instanceof Element &&
-                        !target.closest(
-                          'button, a, input, select, textarea, [data-lightbox-content]'
-                        )
-                      ) {
-                        event.preventDefault()
-                        select(null)
-                      }
-                    }}
-                    onKeyDown={(event) => {
-                      if (
-                        event.defaultPrevented ||
-                        event.altKey ||
-                        event.ctrlKey ||
-                        event.metaKey ||
-                        event.shiftKey
-                      )
-                        return
-                      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-                        event.preventDefault()
-                        move(event.key === 'ArrowLeft' ? -1 : 1)
-                      }
-                    }}
+                    data-lightbox-content=""
+                    className="flex items-center justify-between gap-3 pb-3 text-white"
                   >
-                    <div
-                      data-lightbox-content=""
-                      className="flex items-center justify-between gap-3 pb-3 text-white"
-                    >
-                      <ImageViewerCounter />
-                      <ImageViewerClose />
+                    <ImageViewerCounter />
+                    <ImageViewerClose />
+                  </div>
+                  <LightboxFrame
+                    image={image}
+                    index={index}
+                    labels={labels}
+                    layoutId={reduce ? undefined : `${groupId}-${image.id}`}
+                    reduce={reduce}
+                    onSwipe={move}
+                  />
+                  <div
+                    data-lightbox-content=""
+                    className="flex items-center justify-between gap-3 pt-3 text-white"
+                  >
+                    <ImageViewerPrevious />
+                    <div aria-live="polite" className="min-w-0 text-center text-sm">
+                      {renderCaption(image)}
                     </div>
-                    <LightboxFrame
-                      image={image}
-                      index={index}
-                      labels={labels}
-                      layoutId={reduce ? undefined : `${groupId}-${image.id}`}
-                      reduce={reduce}
-                      onSwipe={move}
-                    />
-                    <div
-                      data-lightbox-content=""
-                      className="flex items-center justify-between gap-3 pt-3 text-white"
-                    >
-                      <ImageViewerPrevious />
-                      <div aria-live="polite" className="min-w-0 text-center text-sm">
-                        {renderCaption(image)}
-                      </div>
-                      <ImageViewerNext />
-                    </div>
+                    <ImageViewerNext />
                   </div>
                 </div>
-              </ViewerContext.Provider>
-            )}
-          </PresenceGate>
-        )}
-      </AnimatePresence>
-    </div>,
-    document.body
+              </div>
+            </ViewerContext.Provider>
+          )}
+        </PresenceGate>
+      )}
+    </AnimatePresence>,
+    portal
   )
 }
 
@@ -449,7 +439,7 @@ function LightboxFrame({
         x: Math.max(0, (imageBox.current.clientWidth * 2 - bounds.current.clientWidth) / 2),
         y: Math.max(0, (imageBox.current.clientHeight * 2 - bounds.current.clientHeight) / 2)
       }
-      setPan(next)
+      setPan((previous) => (previous.x === next.x && previous.y === next.y ? previous : next))
       x.set(Math.max(-next.x, Math.min(next.x, x.get())))
       y.set(Math.max(-next.y, Math.min(next.y, y.get())))
     }

@@ -41,7 +41,7 @@ Second step body.
     expect(html).toContain('data-active="true"');
     expect(html).toContain('data-sticky-step="2"');
     expect(html).toContain('data-sticky-index="1"');
-    expect(html).toContain('src="/blog/posts/sample-post/scene.html?sticky=1"');
+    expect(html).toContain('src="/blog/posts/sample-post/scene?sticky=1"');
     expect(html).toContain('data-sticky-frame');
     expect(html).toContain('data-embed-frame');
   });
@@ -79,5 +79,25 @@ Missing stage.
 ::::
 `),
     ).rejects.toThrow(/sticky needs a src attribute or a :::stage block/);
+  });
+});
+
+describe('post attachments', () => {
+  it('uses the final HTML URL without changing scene parameters or anchors', async () => {
+    const html = await renderPostMarkdown('::embed{src="./demo.html?scene=intro#start"}');
+    expect(html).toContain('src="/blog/posts/sample-post/demo?scene=intro#start"');
+  });
+
+  it('keeps remote embed URLs intact', async () => {
+    const html = await renderPostMarkdown('::embed{src="https://example.org/scene.html"}');
+    expect(html).toContain('src="https://example.org/scene.html"');
+  });
+
+  it('retains the caption and layout dimensions for a video converted from an animation', async () => {
+    const html = await renderPostMarkdown('::video{src="./demo.mp4" title="Power draw" width="480" height="640"}');
+    expect(html).toContain('src="/blog/posts/sample-post/demo.mp4"');
+    expect(html).toContain('width="480" height="640"');
+    expect(html).toContain('<figcaption>Power draw</figcaption>');
+    expect(html).not.toContain('autoplay');
   });
 });

@@ -9,13 +9,13 @@ interface Props {
 const { locale } = Astro.props;
 ---
 
-<a class="back" href={localizePath(locale, '/')} data-back>
+<a class="back" href={localizePath(locale, '/')} data-back hidden>
   <Icon name="ArrowLeft" size={16} class="arrow" />
   {t(locale, 'post.back')}
 </a>
 
 <style>
-  .back {
+  .back:not([hidden]) {
     display: inline-flex;
     align-items: center;
     gap: 6px;

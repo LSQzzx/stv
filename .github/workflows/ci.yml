@@ -29,7 +29,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: apps/blog/node_modules/.astro
-          key: astro-assets-${{ hashFiles('content/**/*.png', 'content/**/*.jp*g', 'content/**/*.svg') }}
+          key: astro-assets-${{ hashFiles('content/**/*.png', 'content/**/*.jp*g', 'content/**/*.svg', 'content/**/*.avif', 'content/**/*.webp', 'apps/blog/src/app/markdown/rehype-figures.ts') }}
           restore-keys: astro-assets-
 
       - name: Check types, lint and unit tests

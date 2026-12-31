@@ -4,10 +4,12 @@
  * Images are not passthrough: Astro's image pipeline owns them.
  */
 import type { AstroIntegration } from 'astro';
-import { createReadStream, existsSync, readdirSync, mkdirSync, copyFileSync, statSync } from 'node:fs';
+import { parseFrontmatter } from 'astro/markdown';
+import { appendFileSync, createReadStream, existsSync, readFileSync, readdirSync, mkdirSync, copyFileSync, statSync } from 'node:fs';
 import { extname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { blogBasePath, passthroughAssetExtensions, postsBasePath } from '../../shared/config/site';
+import { postAssetPath } from '../markdown/post-asset-url';
 
 const publicPostsPath = `${blogBasePath}${postsBasePath}`;
 
@@ -20,6 +22,39 @@ const mimeTypes: Record<string, string> = {
 };
 
 const isPassthrough = (name: string) => (passthroughAssetExtensions as readonly string[]).includes(extname(name).toLowerCase());
+
+/** Reuse Astro's frontmatter parser for files copied outside the content collection. */
+function isPublishedPost(folder: string): boolean {
+  const file = join(folder, 'index.md');
+  return existsSync(file) && !parseFrontmatter(readFileSync(file, 'utf8')).frontmatter.draft;
+}
+
+/** Copy only attachments belonging to published posts and keep the iframe documents out of search. */
+export function copyPostAssets(postsDir: string, dir: URL): number {
+  const headers: string[] = [];
+  let copied = 0;
+  for (const folder of readdirSync(postsDir, { withFileTypes: true })) {
+    if (!folder.isDirectory()) continue;
+    const slug = folder.name;
+    const source = join(postsDir, slug);
+    const assets = readdirSync(source).filter(isPassthrough);
+    if (!assets.length || !isPublishedPost(source)) continue;
+    const target = fileURLToPath(new URL(`.${publicPostsPath}/${slug}/`, dir));
+    mkdirSync(target, { recursive: true });
+    for (const name of assets) {
+      if (name === 'index.html') throw new Error(`${slug}/index.html would replace the article`);
+      copyFileSync(join(source, name), join(target, name));
+      if (extname(name) === '.html') {
+        // Exact paths, so a rule can never match the article, its cover or a video.
+        const path = postAssetPath(slug, encodeURIComponent(name));
+        headers.push(`${path}\n  X-Robots-Tag: noindex`);
+      }
+      copied += 1;
+    }
+  }
+  if (headers.length) appendFileSync(new URL('_headers', dir), `\n${headers.join('\n')}\n`);
+  return copied;
+}
 
 export function postAssets(): AstroIntegration {
   let postsDir = '';
@@ -41,12 +76,32 @@ export function postAssets(): AstroIntegration {
         server.watcher.on('add', reloadOnAssetChange);
         server.watcher.on('unlink', reloadOnAssetChange);
 
-        const pattern = new RegExp(`^${publicPostsPath}/([^/]+)/([^/?#]+)`);
-        server.middlewares.use((req, res, next) => {
-          const match = pattern.exec(decodeURIComponent(req.url ?? ''));
-          if (!match || !isPassthrough(match[2])) return next();
-          const file = join(postsDir, match[1], match[2]);
-          if (!existsSync(file)) return next();
+        const pattern = new RegExp(`^${publicPostsPath}/([^/]+)/([^/]+)$`);
+        server.middlewares.use(function servePostAsset(req, res, next) {
+          if (!req.url?.startsWith(`${publicPostsPath}/`)) return next();
+          const url = new URL(req.url, 'http://localhost');
+          let path: string;
+          try {
+            path = decodeURIComponent(url.pathname);
+          } catch {
+            res.statusCode = 400;
+            return res.end();
+          }
+          const match = pattern.exec(path);
+          if (!match || match.slice(1).some((part) => part.startsWith('.') || part.includes('\\'))) return next();
+          const [, slug, requested] = match;
+          const name = isPassthrough(requested) ? requested : `${requested}.html`;
+          const folder = join(postsDir, slug);
+          const file = join(folder, name);
+          if (!existsSync(file) || !statSync(file).isFile() || !isPublishedPost(folder)) return next();
+          if (extname(name) === '.html') {
+            res.setHeader('X-Robots-Tag', 'noindex');
+            if (requested === name) {
+              res.statusCode = 307;
+              res.setHeader('Location', postAssetPath(encodeURIComponent(slug), encodeURIComponent(name)) + url.search);
+              return res.end();
+            }
+          }
           const size = statSync(file).size;
           const range = /bytes=(\d*)-(\d*)/.exec(req.headers.range ?? '');
           const start = range?.[1] ? Number(range[1]) : 0;
@@ -59,19 +114,18 @@ export function postAssets(): AstroIntegration {
           if (range) res.setHeader('Content-Range', `bytes ${start}-${end}/${size}`);
           createReadStream(file, { start, end }).pipe(res);
         });
+
+        // Astro prepends its slash guard after integration setup. Move just this
+        // handler before that guard, leaving the security middleware in front.
+        server.httpServer?.once('listening', () => {
+          const { stack } = server.middlewares;
+          const guard = stack.findIndex(({ handle }) => typeof handle === 'function' && handle.name === 'devTrailingSlash');
+          const assets = stack.findIndex(({ handle }) => typeof handle === 'function' && handle.name === 'servePostAsset');
+          if (guard >= 0 && assets > guard) stack.splice(guard, 0, ...stack.splice(assets, 1));
+        });
       },
       'astro:build:done': ({ dir, logger }) => {
-        let copied = 0;
-        for (const slug of readdirSync(postsDir)) {
-          const source = join(postsDir, slug);
-          if (!statSync(source).isDirectory()) continue;
-          for (const name of readdirSync(source).filter(isPassthrough)) {
-            const target = fileURLToPath(new URL(`.${publicPostsPath}/${slug}/`, dir));
-            mkdirSync(target, { recursive: true });
-            copyFileSync(join(source, name), join(target, name));
-            copied += 1;
-          }
-        }
+        const copied = copyPostAssets(postsDir, dir);
         logger.info(`copied ${copied} post assets`);
       },
     },

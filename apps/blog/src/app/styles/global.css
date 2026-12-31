@@ -4,6 +4,7 @@
 @import "@stv/home/styles.css";
 
 @source "../../../../home/frontend/src";
+@source "../../../node_modules/@astrafoundry/design/dist/ui/{button-styles,styles}.js";
 
 @import "./tokens.css";
 @import "./prose.css";

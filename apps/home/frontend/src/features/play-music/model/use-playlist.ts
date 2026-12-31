@@ -2,53 +2,33 @@
 
 import { useEffect, useState } from 'react'
 import type { Track } from '@/entities/playlist'
-import {
-  fetchTrack,
-  getCachedPlaylist,
-  listPlaylistEntries,
-  setCachedPlaylist
-} from '../api/playlist'
+import { fetchTrack, listPlaylistEntries } from '../api/playlist'
 
-/**
- * Loads the homepage playlist from GitHub `music` issues (sharing the request
- * with moments) and resolves each track via `/api/music/<id>`. Returns cached
- * tracks immediately when returning to the homepage via client navigation.
- */
-export function usePlaylist(): Track[] {
+/** Reuse resolved tracks, but let new or removed issues change the list. */
+export function usePlaylist(enabled: boolean): Track[] {
   const [tracks, setTracks] = useState<Track[]>([])
 
   useEffect(() => {
-    const cached = getCachedPlaylist()
-    if (cached && cached.length > 0) {
-      setTracks(cached)
-      return
-    }
-
+    if (!enabled) return
     const controller = new AbortController()
-    let active = true
+    const { signal } = controller
 
     async function load() {
       const entries = await listPlaylistEntries()
-      if (!active || entries.length === 0) return
+      if (signal.aborted || entries.length === 0) return
 
-      const resolved = await Promise.all(
-        entries.map((entry) => fetchTrack(entry.videoId, controller.signal))
-      )
-      if (!active) return
+      const resolved = await Promise.all(entries.map((entry) => fetchTrack(entry.videoId, signal)))
+      if (signal.aborted) return
       const valid = resolved.filter((track): track is Track => track !== null)
-      if (valid.length > 0) setCachedPlaylist(valid)
       setTracks(valid)
     }
 
     load().catch((error: unknown) => {
-      if (active) console.error('Could not load playlist.', error)
+      if (!signal.aborted) console.error('Could not load playlist.', error)
     })
 
-    return () => {
-      active = false
-      controller.abort()
-    }
-  }, [])
+    return () => controller.abort()
+  }, [enabled])
 
   return tracks
 }

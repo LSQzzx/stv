@@ -4,15 +4,16 @@ title:
   en: "Context Lost Between Tools? Connecting Claude Code, Codex, and My Input Method to One Shared Memory"
   ja: "ツールを切り替えると記憶が消える？Claude Code・Codex・入力メソッドを一つの記憶基盤につないだ話"
 summary:
-  zh: 整理自 12 月 12 日深圳 muShenzhen × AAIF 分享：当多款编程工具混用成为常态，长上下文窗口会被噪音淹没，信息也分散在各处应用里。通过开源记忆引擎 PowerContext 把项目约定抽离出单次对话，用图书馆式分层模型管理原始证据、原子记忆与 8,000 字节门禁注入，在 SWE-bench Pro 基准上省下 32.57% 总 Token，并与本地语音输入法 Arion、MiniMax Code 及模型网关 Magpie 串成完整日常闭环。
-  en: "Adapted from a December 12 talk at muShenzhen × AAIF: when switching across multiple coding agents becomes daily routine, even 1M context windows suffer from context rot and scattered tool silos. Using the open-source PowerContext engine, project conventions move outside individual chat windows into a library-inspired memory pipeline that cuts total SWE-bench Pro tokens by 32.57%, wired into the local-first Arion IME, MiniMax Code, and the Magpie model gateway."
-  ja: "12月12日の深セン muShenzhen × AAIF 登壇内容をもとに整理。複数のコーディングエージェントを使い分ける日常では、1M コンテキストでもノイズに埋もれやすく情報もツール間で分断されます。OSS の記憶エンジン PowerContext でプロジェクト規約を対話の外に切り出し、図書館モデルの階層化と 8,000 バイトゲートで SWE-bench Pro の総トークンを 32.57% 削減しつつ、Arion・MiniMax Code・Magpie とつなぐ実践をまとめました。"
+  zh: 我用 PowerContext 让 Claude Code、Codex 和 Arion 共享项目约定，换工具时不用反复交代背景。这篇文章整理自深圳 muShenzhen × AAIF 的演讲。
+  en: "How I use PowerContext to share project conventions across Claude Code, Codex and Arion. Adapted from my muShenzhen × AAIF talk."
+  ja: "PowerContext で Claude Code、Codex、Arion にプロジェクトのルールを共有し、ツールを替えるたびに説明する手間を省きました。深センの muShenzhen × AAIF での登壇をもとにまとめました。"
 date: 2026-12-12
 tags: [AI, Agent, Coding, PowerContext]
 topics: [agent, coding, tools]
 icon: 🧠
 cover: ./cover.png
 lang: zh
+related: [openclaw-insights, raft-untold-designs]
 aiAssisted: true
 ---
 
@@ -263,6 +264,6 @@ MiniMax Code 实操演示：写入规则拿到引用编号，执行 /new 重置�
 
 - **PowerContext**（Apache 2.0 多 Agent 记忆引擎）：[github.com/oceanbase/powercontext](https://github.com/oceanbase/powercontext)
 - **powercontext-demo-skill**（Grok Bot 云端 Sandbox 部署技能）：[github.com/stvlynn/powercontext-demo-skill](https://github.com/stvlynn/powercontext-demo-skill)
-- **Arion**（跨平台本地优先语音输入法）：[arion.astrafoundry.si](https://arion.astrafoundry.si)
+- [**Arion**](/projects/#arion)（跨平台本地优先语音输入法）：[arion.astrafoundry.si](https://arion.astrafoundry.si)
 - **Magpie**（轻量级本地模型网关）：[github.com/yetone/magpie](https://github.com/yetone/magpie)
-- **演讲原版双语交互幻灯片**：[blog.stv.pm/talks/mushenzhen-aaif-2026/](https://blog.stv.pm/talks/mushenzhen-aaif-2026/)
+- **演讲原版双语交互幻灯片**：[PowerContext · muShenzhen × AAIF](/talks/mushenzhen-aaif-2026/)

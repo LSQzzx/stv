@@ -12,11 +12,10 @@ export {
   isLocale,
   localeFromTag,
   pick,
-  resolveLocaleRedirect,
+  postContentPath,
   resolvePreferredLocale,
   siteLocaleOfPath,
   stripBlogLocale,
-  type AlternateLink,
   type Locale,
   type Localized,
 } from './locales';

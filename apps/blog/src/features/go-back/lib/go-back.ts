@@ -14,12 +14,16 @@ export function initGoBack() {
   if (scope[GO_BACK_KEY]) return;
   scope[GO_BACK_KEY] = true;
 
-  document.addEventListener('astro:before-preparation', (event) => {
-    cameFrom = event.navigationType === 'traverse' ? null : event.from;
+  // Only a committed push has a usable preceding history entry. Preparation
+  // can be cancelled, redirected or superseded by a later click.
+  document.addEventListener('astro:before-swap', (event) => {
+    cameFrom = event.navigationType === 'push' && isPost(event.to) && !isPost(event.from) ? event.from : null;
+    const back = event.newDocument.querySelector<HTMLElement>('[data-back]');
+    if (back) back.hidden = !cameFrom;
   });
   document.addEventListener('click', (event) => {
     const link = (event.target as Element).closest('a[data-back]');
-    if (!link || !cameFrom || isPost(cameFrom)) return;
+    if (!link || !cameFrom || event.defaultPrevented) return;
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     history.back();

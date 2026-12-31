@@ -13,6 +13,7 @@ topics: [career, industry]
 icon: 🧭
 cover: ./cover.png
 lang: zh
+related: [survival-in-the-ai-era-big-tech-startups-individuals]
 detailsAltered: true
 aiAssisted: true
 notion: 3d63fe3de6dc81d5afeed24b646312ff

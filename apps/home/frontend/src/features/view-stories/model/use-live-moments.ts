@@ -3,41 +3,45 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { type LiveMoments, selectLive } from '@/entities/moment'
 import { listMoments } from '../api/moments'
-import { isStale } from '../lib/freshness'
 
-/**
- * The live note and stories, once GitHub has answered; null until then.
- * `refreshIfStale` reads them again when the last answer is old enough for
- * its image links to have expired. If a request fails, what was shown stays
- * and the error is reported in the console.
- */
+/** A stale response, expiry timer or departed page must not replace a newer list. */
 export function useLiveMoments() {
   const [moments, setMoments] = useState<LiveMoments | null>(null)
-  const loadedAt = useRef(0)
-  const mounted = useRef(true)
+  const generation = useRef(0)
+  const expiry = useRef<number | undefined>(undefined)
 
-  const load = useCallback((force = false) => {
-    listMoments(force).then(
-      (list) => {
-        if (!mounted.current) return
-        loadedAt.current = Date.now()
-        setMoments(selectLive(list, new Date()))
-      },
-      (error: unknown) => console.error('Could not load moments.', error)
-    )
+  const refreshIfStale = useCallback(async () => {
+    const request = ++generation.current
+    try {
+      const list = await listMoments()
+      if (generation.current !== request) return
+      window.clearTimeout(expiry.current)
+      const update = () => {
+        const now = new Date()
+        const live = selectLive(list, now)
+        setMoments(live)
+        const next = Math.min(
+          ...list
+            .map(({ expiresAt }) => Date.parse(expiresAt))
+            .filter((date) => date > now.getTime())
+        )
+        if (Number.isFinite(next)) {
+          expiry.current = window.setTimeout(update, Math.min(next - now.getTime(), 2_147_483_647))
+        }
+      }
+      update()
+    } catch (error) {
+      if (generation.current === request) console.error('Could not load moments.', error)
+    }
   }, [])
 
   useEffect(() => {
-    mounted.current = true
-    load()
+    void refreshIfStale()
     return () => {
-      mounted.current = false
+      generation.current++
+      window.clearTimeout(expiry.current)
     }
-  }, [load])
-
-  const refreshIfStale = useCallback(() => {
-    if (isStale(loadedAt.current, Date.now())) load(true)
-  }, [load])
+  }, [refreshIfStale])
 
   return { moments, refreshIfStale }
 }

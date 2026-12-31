@@ -2,12 +2,14 @@ import type { Dictionary } from './types'
 
 export const zh: Dictionary = {
   meta: {
-    title: 'Steven Lynn',
-    description: '一人行于旷野。'
+    title: 'Steven Lynn — 腾讯产品经理',
+    description:
+      '我是 Steven Lynn，现任腾讯产品经理，曾在 Dify 做运营。这里收录了我参与开发的开源 AI 工具、产品实践文章、演讲和摄影作品。'
   },
   intro: {
     name: 'Steven Lynn',
-    bio: ['大地收藏家 | taste engineer | 产品经理 | 懂点 AI']
+    bio: '大地收藏家 | taste engineer | 产品经理 | 懂点 AI',
+    about: '关于我'
   },
   work: {
     title: '经历',
@@ -16,7 +18,19 @@ export const zh: Dictionary = {
       dify: { name: 'Dify', role: '运营', period: '此前' }
     }
   },
+  projects: {
+    title: '精选项目',
+    all: '全部项目',
+    summaries: {
+      arion: '在 macOS 和 Windows 本地运行的语音与拼音输入法。',
+      'hello-dify': '用交互示例学习 Dify，提供中、英、日三语教程。',
+      opentrip: '和朋友一起规划旅行、投票选行程、分摊开销。'
+    }
+  },
   writing: {
+    archive: '归档',
+    topics: '主题',
+    original: '中文原文',
     title: '文章',
     all: '全部文章'
   },
@@ -62,8 +76,6 @@ export const zh: Dictionary = {
     open: '查看快拍',
     dialog: '快拍',
     position: (current: number, total: number) => `第 ${current} 条，共 ${total} 条`,
-    previous: '上一条快拍',
-    next: '下一条快拍',
     pause: '暂停',
     play: '播放',
     close: '关闭快拍',
@@ -80,16 +92,6 @@ export const zh: Dictionary = {
     showPlaylist: '展开播放列表',
     hidePlaylist: '收起播放列表',
     listen: '在 YouTube Music 收听',
-    unavailable: '这首歌不能在本页播放',
-    backToPlayer: '回到播放器'
-  },
-  preferences: {
-    open: '语言与外观',
-    language: '语言',
-    darkMode: '深色模式'
-  },
-  notFound: {
-    title: '页面不存在',
-    home: '返回首页'
+    unavailable: '这首歌不能在本页播放'
   }
 }

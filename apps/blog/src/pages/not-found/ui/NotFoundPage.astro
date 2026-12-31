@@ -1,38 +1,88 @@
 ---
-import { locales, localizePath, t } from '@shared/i18n';
+import { LinkButton } from '@astrafoundry/design/ui';
+import { siteNavigation } from '@features/site-navigation';
+import { defaultLocale, languageTags, locales, messages, t } from '@shared/i18n';
+
+const copy = Object.fromEntries(locales.map((locale) => [locale, {
+  lang: languageTags[locale],
+  title: `${t(locale, 'notFound.title')} — ${t(locale, 'site.title')}`,
+  nav: siteNavigation(locale),
+  labels: messages(locale, [
+    'nav.primary', 'nav.footer', 'notFound.title', 'notFound.back', 'notFound.writing', 'a11y.skip',
+    'preferences.open', 'locale.label', 'theme.dark', 'preferences.sounds',
+    'search.open', 'search.placeholder', 'search.empty', 'search.loading', 'search.error', 'search.close',
+  ]),
+}]));
+const links = siteNavigation(defaultLocale);
 ---
 
-<section class="lost page-column">
+<section class="lost page-column" data-lost={JSON.stringify(copy)}>
   <p class="code tabular" aria-hidden="true">
     <span>4</span><span>0</span><span>4</span>
   </p>
-  {
-    locales.map((locale) => (
-      <div class="message" lang={locale}>
-        <h1>{t(locale, 'notFound.title')}</h1>
-        <a href={localizePath(locale, '/')} class="material-face-primary">{t(locale, 'notFound.back')}</a>
-      </div>
-    ))
-  }
+  <h1>{t(defaultLocale, 'notFound.title')}</h1>
+  <div class="flex flex-wrap justify-center gap-3">
+    <LinkButton href={links.home.href} data-lost-home>{t(defaultLocale, 'notFound.back')}</LinkButton>
+    <LinkButton href={links.writing.href} variant="secondary" data-lost-writing>{t(defaultLocale, 'notFound.writing')}</LinkButton>
+  </div>
 </section>
 
-<script is:inline>
-  // One static 404 page serves every locale; derive the document language from the URL.
-  (() => {
-    const path = location.pathname;
-    const lang = path.startsWith('/blog/') || path === '/blog'
-      ? path.startsWith('/blog/en/') || path === '/blog/en'
-        ? 'en'
-        : path.startsWith('/blog/ja/') || path === '/blog/ja'
-          ? 'ja'
-          : 'zh-CN'
-      : path.startsWith('/ja/') || path === '/ja'
-        ? 'ja'
-        : path.startsWith('/zh/') || path === '/zh'
-          ? 'zh-CN'
-          : 'en';
+<script>
+  import { siteLocaleOfPath } from '@stv/i18n';
+  import { onPageLoad } from '@shared/lib';
+
+  // One 404 asset serves all URLs. Keep the entire document in its path's language.
+  onPageLoad(() => {
+    const lost = document.querySelector<HTMLElement>('[data-lost]');
+    if (!lost) return;
+    const locale = siteLocaleOfPath(location.pathname);
+    const { lang, title, nav, labels } = JSON.parse(lost.dataset.lost!)[locale];
+    if (lang === document.documentElement.lang) return;
     document.documentElement.lang = lang;
-  })();
+    document.title = title;
+    const text = (selector: string, value: string) => {
+      const element = document.querySelector(selector);
+      if (element) element.textContent = value;
+    };
+    const attr = (selector: string, name: string, value: string) => {
+      for (const node of document.querySelectorAll(selector)) node.setAttribute(name, value);
+    };
+    for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-nav-link]')) {
+      const key = link.dataset.navLink!;
+      const route = nav[key];
+      link.href = route.href;
+      if (key === 'home') link.setAttribute('aria-label', route.label);
+      else (link.querySelector('span') ?? link).textContent = route.label;
+    }
+    text('[data-lost] h1', labels['notFound.title']);
+    text('[data-lost-home]', labels['notFound.back']);
+    text('[data-lost-writing]', labels['notFound.writing']);
+    attr('[data-lost-home]', 'href', nav.home.href);
+    attr('[data-lost-writing]', 'href', nav.writing.href);
+    text('.skip', labels['a11y.skip']);
+    attr('#site-menu, [popovertarget="site-menu"]', 'aria-label', labels['nav.primary']);
+    attr('footer nav', 'aria-label', labels['nav.footer']);
+    attr('#site-preferences, [popovertarget="site-preferences"]', 'aria-label', labels['preferences.open']);
+    attr('[popovertarget="site-preferences"]', 'title', labels['preferences.open']);
+    attr('[data-locale-options]', 'aria-label', labels['locale.label']);
+    text('[data-locale-options] p', labels['locale.label']);
+    const current = document.querySelector('[data-locale-options] a[aria-current]');
+    const target = document.querySelector(`[data-locale-options] a[lang="${lang}"]`);
+    if (current && target) {
+      current.removeAttribute('aria-current');
+      target.setAttribute('aria-current', 'page');
+      const tick = current.querySelector('svg');
+      if (tick) target.append(tick);
+    }
+    text('[data-theme-toggle] .label', labels['theme.dark']);
+    text('[data-sound-toggle] .label', labels['preferences.sounds']);
+    attr('[data-search]', 'data-locale', locale);
+    attr('[data-search], [data-search-open], [data-search-input]', 'aria-label', labels['search.open']);
+    attr('[data-search-open]', 'title', labels['search.open']);
+    attr('[data-search-close]', 'aria-label', labels['search.close']);
+    attr('[data-search-input]', 'placeholder', labels['search.placeholder']);
+    for (const key of ['empty', 'loading', 'error']) text(`[data-search-${key}]`, labels[`search.${key}`]);
+  });
 </script>
 
 <style>
@@ -68,28 +118,9 @@ import { locales, localizePath, t } from '@shared/i18n';
       font-variation-settings: 'opsz' 144, 'SOFT' 100, 'WONK' 1;
     }
   }
-  .message {
-    display: grid;
-    justify-items: center;
-    gap: 24px;
-  }
-  /* Only the reader's language shows; the document's lang is set from the URL. */
-  :global(html:lang(zh-CN)) .message:not(:lang(zh)),
-  :global(html:lang(en)) .message:not(:lang(en)),
-  :global(html:lang(ja)) .message:not(:lang(ja)) {
-    display: none;
-  }
   h1 {
+    text-align: center;
     font-size: 20px;
     font-weight: 500;
-  }
-  a {
-    display: inline-grid;
-    place-items: center;
-    height: 44px;
-    padding-inline: 22px;
-    border-radius: 9999px;
-    font-weight: 500;
-    color: var(--primary-foreground);
   }
 </style>
