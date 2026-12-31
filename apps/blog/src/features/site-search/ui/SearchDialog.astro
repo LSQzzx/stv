@@ -216,6 +216,9 @@ const groups = Object.fromEntries((notFound ? locales : [locale]).map((l) => [l,
     background: transparent;
     font-size: 16px;
   }
+  input::-webkit-search-cancel-button {
+    display: none;
+  }
   .results {
     max-height: min(65dvh, 480px);
     overflow-y: auto;
