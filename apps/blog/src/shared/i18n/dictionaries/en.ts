@@ -29,7 +29,6 @@ export const en: Record<MessageKey, string> = {
   'search.pages': 'Pages',
   'search.close': 'Close search',
   'theme.dark': 'Dark mode',
-  'preferences.sounds': 'Sound effects',
   'preferences.open': 'Preferences',
   'locale.label': 'Language',
   'topics.all': 'All',

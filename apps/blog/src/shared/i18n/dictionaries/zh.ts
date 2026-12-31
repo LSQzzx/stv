@@ -27,7 +27,6 @@ export const zh = {
   'search.pages': '页面',
   'search.close': '关闭搜索',
   'theme.dark': '深色模式',
-  'preferences.sounds': '界面音效',
   'preferences.open': '偏好设置',
   'locale.label': '语言',
   'topics.all': '全部',

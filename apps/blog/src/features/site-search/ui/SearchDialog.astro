@@ -20,9 +20,9 @@ const groups = Object.fromEntries((notFound ? locales : [locale]).map((l) => [l,
 <dialog class="search" data-search data-locale={locale} data-index={SEARCH_INDEX_PATH} data-groups={JSON.stringify(groups)} aria-label={t(locale, 'search.open')}>
   <div class="panel" data-material="raised">
     <div class="flex items-center gap-1">
-      <label class:list={[fieldClasses, 'field']}>
+      <label class:list={[fieldClasses, 'field focus-within:border-muted-foreground']}>
         <Icon name="Search" size={18} />
-        <input type="search" placeholder={t(locale, 'search.placeholder')} aria-label={t(locale, 'search.open')}
+        <input class="outline-none" type="search" placeholder={t(locale, 'search.placeholder')} aria-label={t(locale, 'search.open')}
           autocomplete="off" spellcheck="false" enterkeyhint="go" role="combobox" aria-expanded="false"
           aria-controls="search-results" aria-autocomplete="list" data-search-input />
       </label>

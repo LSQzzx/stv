@@ -85,6 +85,8 @@ Do not introduce a second styling system just to apply a polish fix. Express the
 ## Blog chrome
 
 - **One raised layer.** The header is a single floating capsule (`capsule`, shared with the homepage; see [`design-system.md`](design-system.md)). Nothing inside it has a container of its own: links, the language link and the search button sit directly on the capsule, and the only shape within is the thumb under the current page. Do not nest a pill inside a pill.
+- **Search.** Show focus on the shared search field with its existing rounded edge. The input inside shares that indicator.
+- **Interface sounds.** `features/interface-sounds` binds AstraFoundry’s player once to the document root. The first interaction opens the audio context. Sounds are enabled without a stored preference.
 - **Navigation.** The signature returns to the localized homepage. Keep Writing, Projects, Talks and About in the main menu. Use a native popover at narrow widths. Put secondary links in the footer.
 - **Topic bar.** Underline the current topic. Keep the directory and archive visible when featured tabs collapse. Link to the full list at `#topics`.
 - **Corners.** Panels, cards, covers and popups use `rounded-continuous-*`; pills stay pills. Inner radius = outer radius − inset.
@@ -101,10 +103,9 @@ Do not introduce a second styling system just to apply a polish fix. Express the
 
 ## Language and theme menu
 
-The header uses one native popover for language, appearance and sound. Escape, outside clicks, resize and navigation close it.
+The header uses one native popover for language and appearance. Escape, outside clicks, resize and navigation close it.
 
 - **Language** links work without JavaScript. Keep the current language checked and each name in its own language. Respect direct URLs even when the saved preference or browser language differs.
-- **Sound** defaults to off. `features/switch-sounds` loads AstraFoundry’s sound library on demand, binds once to the root element and releases playback on disable.
 - **Dark mode** (`features/switch-theme`, `ThemeToggle`): one switch (`role="switch"`), on when the page is dark. It stores `light` or `dark` under `theme`; with nothing stored the page follows the system. The new theme opens as a circle from the switch. There is no "system" option and no theme control anywhere else.
 
 ## Homepage chrome

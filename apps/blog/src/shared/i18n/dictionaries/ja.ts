@@ -29,7 +29,6 @@ export const ja: Record<MessageKey, string> = {
   'search.pages': 'ページ',
   'search.close': '検索を閉じる',
   'theme.dark': 'ダークモード',
-  'preferences.sounds': '操作音',
   'preferences.open': '環境設定',
   'locale.label': '言語',
   'topics.all': 'すべて',

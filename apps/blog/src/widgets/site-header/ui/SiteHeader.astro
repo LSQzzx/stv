@@ -1,7 +1,6 @@
 ---
 import { IconButton } from '@astrafoundry/design/ui';
 import { primary, siteNavigation, currentSection } from '@features/site-navigation';
-import { SoundToggle } from '@features/switch-sounds';
 import { LocaleOptions } from '@features/switch-locale';
 import { ThemeToggle } from '@features/switch-theme';
 import { SearchTrigger } from '@features/site-search';
@@ -61,7 +60,6 @@ const languages = locales.map((target) => ({
         <LocaleOptions label={t(locale, 'locale.label')} options={languages} />
         <hr />
         <ThemeToggle label={t(locale, 'theme.dark')} />
-        <SoundToggle label={t(locale, 'preferences.sounds')} />
       </MenuPopover>
       <IconButton variant="ghost" className="hidden max-[761px]:inline-flex" popoverTarget="site-menu" label={t(locale, 'nav.primary')}>
         <Icon name="Menu" size={17} />
@@ -177,7 +175,6 @@ const languages = locales.map((target) => ({
   @media (scripting: none) {
     .tools :global([data-search-open]),
     .tools :global([data-theme-toggle]),
-    .tools :global([data-sound-toggle]),
     .tools :global(hr) {
       display: none;
     }
