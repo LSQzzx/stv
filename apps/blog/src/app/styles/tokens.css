@@ -105,7 +105,7 @@
 @utility post-index {
   display: grid;
   gap: clamp(20px, 2.4vw, 28px);
-  margin-top: clamp(8px, 2vw, 24px);
+  margin-top: clamp(20px, 3.2vw, 40px);
 }
 
 /* A page's own title, set large in the display face. */

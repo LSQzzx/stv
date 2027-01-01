@@ -25,11 +25,11 @@ export function Writing({ posts, locale }: { posts: Post[]; locale: Locale }) {
               hrefLang={LOCALE_META[post.lang].htmlLang}
               className="list-row flex flex-col gap-1 min-[26rem]:flex-row min-[26rem]:items-baseline min-[26rem]:justify-between min-[26rem]:gap-6"
             >
-              <span className="line-clamp-2 min-w-0 wrap-anywhere">
-                {post.title[locale]}
+              <span className="min-w-0">
+                <span className="line-clamp-2 break-words">{post.title[locale]}</span>
                 {!chinese && post.lang !== locale && (
                   <span
-                    className="ml-2 text-sm text-muted-foreground"
+                    className="mt-0.5 block text-xs text-muted-foreground"
                     lang={LOCALE_META[post.lang].htmlLang}
                   >
                     {LOCALE_META[post.lang].name}
@@ -46,10 +46,6 @@ export function Writing({ posts, locale }: { posts: Post[]; locale: Locale }) {
           </li>
         ))}
       </ul>
-      <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1">
-        <QuietLink href={blogLocalePath(locale, '/archive/')}>{writing.archive}</QuietLink>
-        <QuietLink href={blogLocalePath(locale, '/#topics')}>{writing.topics}</QuietLink>
-      </div>
     </Section>
   )
 }

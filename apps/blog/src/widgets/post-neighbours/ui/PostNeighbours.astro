@@ -20,11 +20,17 @@ const items = [
 
 {
   related.length > 0 && (
-    <aside class="related">
-      <h2>{t(locale, 'post.related')}</h2>
-      {related.map(({ id, data }) => (
-        <a href={postContentPath(id, data.lang)} hreflang={languageTags[data.lang]}>{data.title[locale]}</a>
-      ))}
+    <aside class="related" aria-labelledby="related-heading">
+      <h2 id="related-heading">{t(locale, 'post.related')}</h2>
+      <ul>
+        {related.map(({ id, data }) => (
+          <li>
+            <a class="list-row" href={postContentPath(id, data.lang)} hreflang={languageTags[data.lang]}>
+              {data.title[locale]}
+            </a>
+          </li>
+        ))}
+      </ul>
     </aside>
   )
 }
@@ -49,13 +55,26 @@ const items = [
   @reference "../../../app/styles/global.css";
   .related {
     max-width: calc(var(--measure) + 2 * var(--gutter));
-    margin: 3rem auto 0;
+    margin: clamp(48px, 7vw, 80px) auto 0;
     padding-inline: var(--gutter);
+    padding-top: 28px;
+    border-top: 1px solid var(--border);
   }
-  .related h2 { color: var(--muted-foreground); font-size: 14px; }
-  .related a { display: block; padding-block: 10px; overflow-wrap: anywhere; }
-  .related a:hover { color: var(--primary); }
-  .related + .neighbours { margin-top: 2rem; }
+  .related h2 {
+    margin-bottom: 10px;
+    color: var(--muted-foreground);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .related a {
+    display: block;
+    font-size: 15.5px;
+    line-height: 1.5;
+    overflow-wrap: break-word;
+  }
+  .related + .neighbours {
+    margin-top: clamp(40px, 6vw, 64px);
+  }
   .neighbours {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

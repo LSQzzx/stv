@@ -27,9 +27,7 @@ const { lang, surface } = Astro.props;
     <BackScript />
     <script>
       import { initTransitions } from '@app/transitions';
-      import { initInterfaceSounds } from '@features/interface-sounds';
       initTransitions();
-      initInterfaceSounds();
     </script>
     <ClientRouter fallback="swap" />
   </head>

@@ -21,7 +21,7 @@ export function Projects({ locale }: { locale: Locale }) {
         {SELECTED.map(({ id, name }) => (
           <li key={id}>
             <a href={`${href}#${id}`} className="list-row block">
-              <span className="block font-medium">{name}</span>
+              <span className="block font-medium" lang="en">{name}</span>
               <span className="block text-sm text-pretty text-muted-foreground">
                 {projects.summaries[id]}
               </span>

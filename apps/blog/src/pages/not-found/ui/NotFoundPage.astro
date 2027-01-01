@@ -9,8 +9,8 @@ const copy = Object.fromEntries(locales.map((locale) => [locale, {
   nav: siteNavigation(locale),
   labels: messages(locale, [
     'nav.primary', 'nav.footer', 'notFound.title', 'notFound.back', 'notFound.writing', 'a11y.skip',
-    'preferences.open', 'locale.label', 'theme.dark',
-    'search.open', 'search.placeholder', 'search.empty', 'search.loading', 'search.error', 'search.close',
+    'preferences.open', 'locale.label', 'theme.dark', 'sound.label',
+    'search.open', 'search.placeholder', 'search.clear', 'search.empty', 'search.loading', 'search.error', 'search.close',
   ]),
 }]));
 const links = siteNavigation(defaultLocale);
@@ -75,9 +75,11 @@ const links = siteNavigation(defaultLocale);
       if (tick) target.append(tick);
     }
     text('[data-theme-toggle] .label', labels['theme.dark']);
+    text('[data-sound-toggle] .label', labels['sound.label']);
     attr('[data-search]', 'data-locale', locale);
     attr('[data-search], [data-search-open], [data-search-input]', 'aria-label', labels['search.open']);
     attr('[data-search-open]', 'title', labels['search.open']);
+    attr('[data-search-clear]', 'aria-label', labels['search.clear']);
     attr('[data-search-close]', 'aria-label', labels['search.close']);
     attr('[data-search-input]', 'placeholder', labels['search.placeholder']);
     for (const key of ['empty', 'loading', 'error']) text(`[data-search-${key}]`, labels[`search.${key}`]);
@@ -98,7 +100,7 @@ const links = siteNavigation(defaultLocale);
     font-size: clamp(120px, 26vw, 280px);
     font-weight: 200;
     line-height: 0.85;
-    letter-spacing: -0.05em;
+    letter-spacing: -0.035em;
   }
   /* Each digit arrives heavy and soft, then thins out to rest. */
   .code span {

@@ -18,8 +18,6 @@ export function initGoBack() {
   // can be cancelled, redirected or superseded by a later click.
   document.addEventListener('astro:before-swap', (event) => {
     cameFrom = event.navigationType === 'push' && isPost(event.to) && !isPost(event.from) ? event.from : null;
-    const back = event.newDocument.querySelector<HTMLElement>('[data-back]');
-    if (back) back.hidden = !cameFrom;
   });
   document.addEventListener('click', (event) => {
     const link = (event.target as Element).closest('a[data-back]');

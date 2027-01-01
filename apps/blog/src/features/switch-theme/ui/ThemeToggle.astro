@@ -1,5 +1,4 @@
 ---
-import { Button } from '@astrafoundry/design/ui';
 import { Icon } from '@shared/ui';
 
 interface Props {
@@ -11,15 +10,73 @@ const { label } = Astro.props;
 ---
 
 <!-- One switch between light and dark; the new theme opens as a circle from it. -->
-<Button variant="ghost" role="switch" aria-checked="false"
-  className="w-full justify-start gap-2.5 px-3 font-normal text-foreground" data-theme-toggle="">
+<button type="button" role="switch" aria-checked="false" class="toggle" data-theme-toggle>
   <Icon name="Moon" size={16} />
   <span class="label">{label}</span>
-  <span class="check ms-auto text-primary"><Icon name="Check" size={16} /></span>
-</Button>
+  <span class="track" aria-hidden="true"><span class="knob"></span></span>
+</button>
 
 <style>
-  :global([data-theme-toggle][aria-checked='false']) .check { visibility: hidden; }
+  @reference "../../../app/styles/global.css";
+  .toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    height: 40px;
+    padding-inline: 12px;
+    font-size: 14px;
+    color: var(--foreground);
+    transition: background-color var(--duration-press) var(--ease-out);
+    @apply rounded-continuous-panel-inner;
+  }
+  .toggle > :global(svg) {
+    color: var(--muted-foreground);
+  }
+  .label {
+    flex: 1;
+    text-align: start;
+  }
+  @media (hover: hover) {
+    .toggle:hover {
+      background-color: var(--flat-face);
+    }
+  }
+  .track {
+    position: relative;
+    width: 34px;
+    height: 20px;
+    padding: 2px;
+    border-radius: 9999px;
+    transition: background-color var(--duration-toggle) var(--ease-out);
+    @apply material-well;
+  }
+  .knob {
+    display: block;
+    width: 16px;
+    height: 16px;
+    border-radius: 9999px;
+    transition:
+      translate var(--duration-indicator) var(--ease-spring),
+      background-color var(--duration-toggle) var(--ease-out),
+      scale var(--duration-press) var(--ease-out);
+    @apply material-thumb;
+  }
+  /* Sunbeam: checked and on states are ink (--foreground), never primary. */
+  .toggle[aria-checked='true'] .track {
+    background-color: var(--foreground);
+    box-shadow: none;
+  }
+  .toggle[aria-checked='true'] .knob {
+    translate: 14px 0;
+    border-color: transparent;
+    background-image: none;
+    background-color: var(--background);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.18);
+  }
+  .toggle:active .knob {
+    scale: 1.08 0.94;
+  }
 </style>
 
 <script>

@@ -2,6 +2,7 @@
 import { IconButton } from '@astrafoundry/design/ui';
 import { primary, siteNavigation, currentSection } from '@features/site-navigation';
 import { LocaleOptions } from '@features/switch-locale';
+import { SoundToggle } from '@features/switch-sounds';
 import { ThemeToggle } from '@features/switch-theme';
 import { SearchTrigger } from '@features/site-search';
 import { Icon, MenuPopover, Signature } from '@shared/ui';
@@ -26,47 +27,64 @@ const languages = locales.map((target) => ({
 }));
 ---
 
-<header class="header" transition:name="site-header">
-  <div class="bar" data-material="raised">
-    <a class="brand" href={links.home.href} aria-label={links.home.label} aria-current={home ? 'page' : undefined} data-nav-link={notFound ? 'home' : undefined}>
-      <!-- Kept across navigations, so the signature is written once per visit. -->
-      <span class="sign" transition:persist="brand-signature">
-        <Signature label={site.author} id="brand-signature" play="load" />
-      </span>
-    </a>
-
-    <nav class="nav" aria-label={t(locale, 'nav.primary')} id="site-menu" popover data-material="raised">
-      <ul class="links">
-        {
-          primary.map((key) => {
-            const { href, label } = links[key];
-            const active = key === section;
-            return (
-              <li>
-                <a href={href} aria-current={active ? (href === pathname ? 'page' : 'location') : undefined} data-nav-link={notFound ? key : undefined}>
-                  {active && <span class="thumb" transition:name="nav-thumb" />}
-                  <span class="label">{label}</span>
-                </a>
-              </li>
-            );
-          })
-        }
-      </ul>
-    </nav>
-
-    <div class="tools">
-      <SearchTrigger locale={locale} />
-      <MenuPopover id="site-preferences" label={t(locale, 'preferences.open')} icon="Settings2">
-        <LocaleOptions label={t(locale, 'locale.label')} options={languages} />
-        <hr />
-        <ThemeToggle label={t(locale, 'theme.dark')} />
-      </MenuPopover>
-      <IconButton variant="ghost" className="hidden max-[761px]:inline-flex" popoverTarget="site-menu" label={t(locale, 'nav.primary')}>
-        <Icon name="Menu" size={17} />
-      </IconButton>
+{home ? (
+  <header class="home-column">
+    <div class="page-column flex h-16 items-center justify-end gap-1 sm:h-20">
+      <div class="tools -mr-2">
+        <SearchTrigger locale={locale} />
+        <MenuPopover id="site-preferences" label={t(locale, 'preferences.open')} icon="Settings2">
+          <LocaleOptions label={t(locale, 'locale.label')} options={languages} />
+          <hr />
+          <ThemeToggle label={t(locale, 'theme.dark')} />
+          <SoundToggle label={t(locale, 'sound.label')} />
+        </MenuPopover>
+      </div>
     </div>
-  </div>
-</header>
+  </header>
+) : (
+  <header class="header" transition:name="site-header">
+    <div class="bar" data-material="raised">
+      <a class="brand" href={links.home.href} aria-label={links.home.label} data-nav-link={notFound ? 'home' : undefined}>
+        <!-- Kept across navigations, so the signature is written once per visit. -->
+        <span class="sign" transition:persist="brand-signature">
+          <Signature label={site.author} id="brand-signature" play="load" />
+        </span>
+      </a>
+
+      <nav class="nav" aria-label={t(locale, 'nav.primary')} id="site-menu" popover data-material="raised">
+        <ul class="links">
+          {
+            primary.map((key) => {
+              const { href, label } = links[key];
+              const active = key === section;
+              return (
+                <li>
+                  <a href={href} aria-current={active ? (href === pathname ? 'page' : 'location') : undefined} data-nav-link={notFound ? key : undefined}>
+                    {active && <span class="thumb" transition:name="nav-thumb" />}
+                    <span class="label">{label}</span>
+                  </a>
+                </li>
+              );
+            })
+          }
+        </ul>
+      </nav>
+
+      <div class="tools">
+        <SearchTrigger locale={locale} />
+        <MenuPopover id="site-preferences" label={t(locale, 'preferences.open')} icon="Settings2">
+          <LocaleOptions label={t(locale, 'locale.label')} options={languages} />
+          <hr />
+          <ThemeToggle label={t(locale, 'theme.dark')} />
+          <SoundToggle label={t(locale, 'sound.label')} />
+        </MenuPopover>
+        <IconButton variant="ghost" className="hidden max-[760px]:inline-flex" popoverTarget="site-menu" label={t(locale, 'nav.primary')}>
+          <Icon name="Menu" size={17} />
+        </IconButton>
+      </div>
+    </div>
+  </header>
+)}
 
 <style>
   @reference "../../../app/styles/global.css";
@@ -101,7 +119,7 @@ const languages = locales.map((target) => ({
     display: flex;
     align-items: center;
     min-width: 0;
-    height: 42px;
+    height: 40px;
     padding-inline: 14px 10px;
     border-radius: 9999px;
     @apply pressable;
@@ -109,7 +127,7 @@ const languages = locales.map((target) => ({
   .sign {
     display: block;
     min-width: 0;
-    width: 156px;
+    width: 148px;
     max-width: 100%;
   }
   .sign :global(svg) {
@@ -137,8 +155,11 @@ const languages = locales.map((target) => ({
     inset: auto;
     position: static;
   }
+  /* Sunbeam §4.6: items sharing a moving thumb keep equal widths so the thumb stays steady. */
   .links {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
     gap: 2px;
   }
   .links a {
@@ -170,11 +191,13 @@ const languages = locales.map((target) => ({
   .tools {
     display: flex;
     align-items: center;
+    gap: 2px;
   }
 
   @media (scripting: none) {
     .tools :global([data-search-open]),
     .tools :global([data-theme-toggle]),
+    .tools :global([data-sound-toggle]),
     .tools :global(hr) {
       display: none;
     }
@@ -186,19 +209,15 @@ const languages = locales.map((target) => ({
     }
     .tools {
       margin-inline-start: auto;
+      gap: 0;
     }
     .brand {
-      padding-inline: 8px;
+      padding-inline: 10px 6px;
     }
-    .tools :global(button[popovertarget]),
-    .tools :global(button[data-search-open]) {
-      width: clamp(36px, 12vw, 44px);
-      height: 44px;
+    .sign {
+      width: clamp(104px, 32vw, 148px);
     }
-    .nav:not(:popover-open) {
-      display: none;
-    }
-    .nav:popover-open {
+    .nav {
       position: fixed;
       inset: calc(var(--header-height) - 4px) var(--gutter) auto auto;
       flex-direction: column;
@@ -209,12 +228,26 @@ const languages = locales.map((target) => ({
       overflow-y: auto;
       padding: var(--panel-inset);
       transform-origin: top right;
+      opacity: 0;
+      scale: 0.96;
       transition:
-        opacity var(--duration-popup) var(--ease-spring),
+        opacity var(--duration-popup-exit) var(--ease-out),
+        scale var(--duration-popup-exit) var(--ease-out),
+        display var(--duration-popup-exit) allow-discrete,
+        overlay var(--duration-popup-exit) allow-discrete;
+      @apply material-panel rounded-continuous-panel;
+    }
+    .nav:not(:popover-open) {
+      display: none;
+    }
+    .nav:popover-open {
+      opacity: 1;
+      scale: 1;
+      transition:
+        opacity var(--duration-popup) var(--ease-out),
         scale var(--duration-popup) var(--ease-spring),
         display var(--duration-popup) allow-discrete,
         overlay var(--duration-popup) allow-discrete;
-      @apply material-panel rounded-continuous-panel;
     }
     @starting-style {
       .nav:popover-open {
@@ -223,6 +256,7 @@ const languages = locales.map((target) => ({
       }
     }
     .links {
+      display: flex;
       flex-direction: column;
     }
     .links a {
@@ -244,10 +278,13 @@ const languages = locales.map((target) => ({
   onPageLoad(() => {
     const menu = document.getElementById('site-menu');
     const closeMenu = () => menu?.matches(':popover-open') && menu.hidePopover();
+    const onMenuClick = (event: Event) => {
+      if ((event.target as Element).closest('a')) closeMenu();
+    };
     const controller = new AbortController();
     const { signal } = controller;
     document.addEventListener('astro:before-preparation', closeMenu, { signal });
-    menu?.addEventListener('click', closeMenu, { signal });
+    menu?.addEventListener('click', onMenuClick, { signal });
     window.addEventListener('resize', closeMenu, { signal });
     return () => controller.abort();
   });

@@ -2,7 +2,7 @@
 import { withTopic, type Post } from '@entities/post';
 import { topicDescription, topicMessage, type Topic } from '@entities/topic';
 import { t, type Locale } from '@shared/i18n';
-import { IndexHeading, TopicBar } from '@widgets/topic-bar';
+import { TopicBar } from '@widgets/topic-bar';
 import { PostGrid } from '@widgets/post-grid';
 
 interface Props {
@@ -15,9 +15,23 @@ const { locale, posts, topic } = Astro.props;
 const matching = withTopic(posts, topic);
 ---
 
+<!-- The chosen tab of the topic bar names the page, so the heading is visually hidden to avoid redundancy. -->
 <section class="post-index page-column">
-  <IndexHeading title={t(locale, topicMessage(topic))} locale={locale} count={matching.length} />
-  <p class="max-w-measure text-pretty text-muted-foreground">{topicDescription(locale, topic)}</p>
+  <h1 class="visually-hidden">{t(locale, topicMessage(topic))}</h1>
   <TopicBar posts={posts} locale={locale} active={topic} />
+  <p class="intro">{topicDescription(locale, topic)}</p>
   <PostGrid posts={matching} locale={locale} />
 </section>
+
+<style>
+  .intro {
+    max-width: 40ic;
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--muted-foreground);
+    text-wrap: pretty;
+  }
+  :global(html:lang(en)) .intro {
+    max-width: 60ch;
+  }
+</style>
