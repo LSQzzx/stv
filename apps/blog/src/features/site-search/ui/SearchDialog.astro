@@ -1,5 +1,5 @@
 ---
-import { IconButton, fieldClasses, itemClasses } from '@astrafoundry/design/ui';
+import { IconButton, itemClasses } from '@astrafoundry/design/ui';
 import { Icon } from '@shared/ui';
 import { locales, t, type Locale } from '@shared/i18n';
 import { SEARCH_INDEX_PATH, type SearchKind } from '../model/types';
@@ -19,14 +19,17 @@ const groups = Object.fromEntries((notFound ? locales : [locale]).map((l) => [l,
 
 <dialog class="search" data-search data-locale={locale} data-index={SEARCH_INDEX_PATH} data-groups={JSON.stringify(groups)} aria-label={t(locale, 'search.open')}>
   <div class="panel" data-material="raised">
-    <div class="flex items-center gap-1">
-      <label class:list={[fieldClasses, 'field focus-within:border-muted-foreground']}>
-        <Icon name="Search" size={18} />
-        <input class="outline-none" type="search" placeholder={t(locale, 'search.placeholder')} aria-label={t(locale, 'search.open')}
+    <div class="head">
+      <label class="field">
+        <Icon name="Search" size={18} class="search-icon" />
+        <input type="search" placeholder={t(locale, 'search.placeholder')} aria-label={t(locale, 'search.open')}
           autocomplete="off" spellcheck="false" enterkeyhint="go" role="combobox" aria-expanded="false"
           aria-controls="search-results" aria-autocomplete="list" data-search-input />
+        <button type="button" class="clear" hidden aria-label={t(locale, 'search.clear')} data-search-clear>
+          <Icon name="X" size={15} />
+        </button>
       </label>
-      <IconButton variant="ghost" label={t(locale, 'search.close')} data-search-close="">
+      <IconButton variant="ghost" className="size-11" label={t(locale, 'search.close')} data-search-close="">
         <Icon name="X" size={17} />
       </IconButton>
     </div>
@@ -39,7 +42,7 @@ const groups = Object.fromEntries((notFound ? locales : [locale]).map((l) => [l,
         </a>
       </li>
     </template>
-    <div role="status">
+    <div role="status" class="status">
       <p hidden data-search-loading>{t(locale, 'search.loading')}</p>
       <p hidden data-search-empty>{t(locale, 'search.empty')}</p>
       <p hidden data-search-error>{t(locale, 'search.error')}</p>
@@ -69,6 +72,7 @@ const groups = Object.fromEntries((notFound ? locales : [locale]).map((l) => [l,
     const dialog = document.querySelector<HTMLDialogElement>('[data-search]');
     if (!dialog) return;
     const input = dialog.querySelector<HTMLInputElement>('[data-search-input]')!;
+    const clearBtn = dialog.querySelector<HTMLButtonElement>('[data-search-clear]')!;
     const list = dialog.querySelector<HTMLUListElement>('[data-search-results]')!;
     const template = dialog.querySelector<HTMLTemplateElement>('[data-search-row]')!;
     const empty = dialog.querySelector<HTMLElement>('[data-search-empty]')!;
@@ -95,6 +99,7 @@ const groups = Object.fromEntries((notFound ? locales : [locale]).map((l) => [l,
     }
 
     const update = () => {
+      clearBtn.hidden = !input.value;
       if (!index) return;
       const locale = dialog.dataset.locale as Locale;
       const groups = groupNames[locale];
@@ -133,6 +138,7 @@ const groups = Object.fromEntries((notFound ? locales : [locale]).map((l) => [l,
       if (dialog.open) return;
       dialog.showModal();
       input.select();
+      clearBtn.hidden = !input.value;
       if (index) return update();
       if (!loading.hidden) return;
       loading.hidden = false;
@@ -158,6 +164,11 @@ const groups = Object.fromEntries((notFound ? locales : [locale]).map((l) => [l,
     }, { signal });
     for (const trigger of document.querySelectorAll('[data-search-open]')) trigger.addEventListener('click', open, { signal });
     input.addEventListener('input', update, { signal });
+    clearBtn.addEventListener('click', () => {
+      input.value = '';
+      input.focus();
+      update();
+    }, { signal });
     input.addEventListener('keydown', (event) => {
       const n = options.length;
       if (!n || event.isComposing) return;
@@ -187,74 +198,157 @@ const groups = Object.fromEntries((notFound ? locales : [locale]).map((l) => [l,
     height: 100%;
     max-height: none;
     margin: 0;
-    padding: min(12dvh, 120px) var(--gutter) var(--gutter);
+    padding: min(14dvh, 132px) var(--gutter) var(--gutter);
     background: transparent;
     color: var(--foreground);
     border: 0;
+    transition: display var(--duration-dialog) allow-discrete, overlay var(--duration-dialog) allow-discrete;
   }
   .search::backdrop {
     background: color-mix(in oklab, var(--scrim) 28%, transparent);
+    opacity: 0;
+    transition:
+      opacity var(--duration-dialog-exit) var(--ease-out),
+      display var(--duration-dialog-exit) allow-discrete,
+      overlay var(--duration-dialog-exit) allow-discrete;
+  }
+  .search[open]::backdrop {
+    opacity: 1;
+    transition-duration: var(--duration-dialog);
+  }
+  @starting-style {
+    .search[open]::backdrop {
+      opacity: 0;
+    }
   }
   .panel {
     max-width: 640px;
     margin-inline: auto;
     padding: var(--panel-inset);
+    opacity: 0;
+    scale: 0.98;
+    translate: 0 8px;
+    transition:
+      opacity var(--duration-dialog-exit) var(--ease-out),
+      scale var(--duration-dialog-exit) var(--ease-out),
+      translate var(--duration-dialog-exit) var(--ease-out);
     @apply material-panel rounded-continuous-panel;
   }
-  .field {
+  .search[open] .panel {
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+    transition:
+      opacity var(--duration-dialog) var(--ease-out),
+      scale var(--duration-dialog) var(--ease-spring),
+      translate var(--duration-dialog) var(--ease-out);
+  }
+  @starting-style {
+    .search[open] .panel {
+      opacity: 0;
+      scale: 0.96;
+      translate: 0 8px;
+    }
+  }
+  .head {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 8px;
+  }
+  /* Sunbeam: inside a raised panel the field is a borderless recessed well with an outer --ring focus indicator. */
+  .field {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 10px;
     min-width: 0;
-    height: 48px;
-    @apply rounded-continuous-panel-inner;
+    height: 44px;
+    padding-inline: 14px 8px;
+    color: var(--muted-foreground);
+    @apply material-field rounded-continuous-panel-inner;
+  }
+  .field:has(input:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  .field :global(.search-icon) {
+    flex-shrink: 0;
+    color: var(--muted-foreground);
   }
   input {
     flex: 1;
     min-width: 0;
     height: 100%;
     background: transparent;
+    color: var(--foreground);
     font-size: 16px;
+    outline: none;
   }
   input::-webkit-search-cancel-button {
     display: none;
   }
+  .clear {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 9999px;
+    color: var(--muted-foreground);
+    transition: background-color var(--duration-press) var(--ease-out), color var(--duration-press) var(--ease-out);
+  }
+  .clear[hidden] {
+    display: none;
+  }
+  .clear:hover {
+    background: var(--flat-face-hover);
+    color: var(--foreground);
+  }
   .results {
-    max-height: min(65dvh, 480px);
+    max-height: min(60dvh, 480px);
     overflow-y: auto;
     overscroll-behavior: contain;
+    padding-top: 6px;
+  }
+  .results:empty {
+    display: none;
   }
   .results :global(.group-heading) {
-    padding: 14px 14px 4px;
+    padding: 12px 12px 4px;
     color: var(--muted-foreground);
-    font-size: 13px;
+    font-size: 12px;
+    font-weight: 500;
   }
   .result {
     display: grid;
     gap: 2px;
     min-height: 44px;
     height: auto;
-    padding: 10px 14px;
-    cursor: pointer;
+    padding: 10px 12px;
+    transition: background-color var(--duration-press) var(--ease-out);
     @apply rounded-continuous-panel-inner;
   }
-  li[aria-selected='true'] a, .result:hover {
-    background: var(--flat-face);
+  li[aria-selected='true'] a,
+  .result:hover {
+    background: var(--flat-face-hover);
   }
   .title {
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
     font-weight: 500;
     line-height: 1.4;
   }
   .meta {
-    font-size: 13px;
+    font-size: 12.5px;
     color: var(--muted-foreground);
   }
-  [role='status'] p {
+  .status:not(:has(p:not([hidden]))) {
+    display: none;
+  }
+  .status p {
     padding: 24px 16px 18px;
     text-align: center;
     color: var(--muted-foreground);

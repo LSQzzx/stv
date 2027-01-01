@@ -19,9 +19,6 @@ const previews = new Map(
 ---
 
 <div class="archive" data-archive>
-  <nav aria-label={t(locale, 'archive.years')} class="flex flex-wrap gap-x-6 text-sm tabular">
-    {years.map(([year]) => <a class="inline-flex min-h-11 items-center text-muted-foreground hover:text-foreground" href={`#y${year}`}>{year}</a>)}
-  </nav>
   <figure class="chart" aria-label={t(locale, 'archive.months')}>
     <ol class="bars">
       {
@@ -158,7 +155,7 @@ const previews = new Map(
   .title {
     font-size: 16px;
     line-height: 1.5;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
   .topic {
     font-size: 12.5px;
@@ -206,12 +203,6 @@ const previews = new Map(
       grid-template-columns: 46px minmax(0, 1fr);
       gap: 8px;
     }
-    .title {
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
     .topic,
     .preview {
       display: none;
@@ -228,23 +219,24 @@ const previews = new Map(
   // A small cover preview follows the pointer over the list, trailing it a little.
   onPageLoad(() => {
     const root = document.querySelector<HTMLElement>('[data-archive]');
-    if (!root || prefersReducedMotion()) return;
+    if (!root) return;
     const enabled = matchMedia('(hover: hover) and (width > 720px)');
     const card = root.querySelector<HTMLElement>('[data-preview-card]')!;
     const image = card.querySelector('img')!;
     const target = { x: 0, y: 0 };
     const position = { x: 0, y: 0 };
+    const reduced = prefersReducedMotion();
     let frame = 0;
-
 
     const tick = () => {
       const dx = target.x - position.x;
-      position.x += dx * FOLLOW;
-      position.y += (target.y - position.y) * FOLLOW;
+      const factor = reduced ? 1 : FOLLOW;
+      position.x += dx * factor;
+      position.y += (target.y - position.y) * factor;
       card.style.setProperty('--x', `${position.x}px`);
       card.style.setProperty('--y', `${position.y}px`);
-      card.style.setProperty('--r', `${Math.max(-6, Math.min(6, dx * 0.08))}deg`);
-      frame = Math.abs(dx) > 0.5 || Math.abs(target.y - position.y) > 0.5 ? requestAnimationFrame(tick) : 0;
+      card.style.setProperty('--r', `${reduced ? 0 : Math.max(-6, Math.min(6, dx * 0.08))}deg`);
+      frame = !reduced && (Math.abs(dx) > 0.5 || Math.abs(target.y - position.y) > 0.5) ? requestAnimationFrame(tick) : 0;
     };
     const hide = () => {
       cancelAnimationFrame(frame);

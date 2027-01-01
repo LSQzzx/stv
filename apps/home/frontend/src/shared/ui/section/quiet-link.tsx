@@ -21,7 +21,7 @@ export function QuietLink({
       target={newTab ? '_blank' : undefined}
       rel={newTab ? 'noopener' : undefined}
       className={cn(
-        'inline-flex min-h-6 pressable items-center gap-0.5 text-sm text-muted-foreground hover:text-foreground',
+        'relative inline-flex min-h-6 pressable items-center gap-0.5 text-sm text-muted-foreground before:absolute before:-inset-y-2.5 before:-inset-x-1.5 hover:text-foreground',
         className
       )}
     >

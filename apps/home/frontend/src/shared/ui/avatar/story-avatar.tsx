@@ -90,18 +90,22 @@ export function StoryAvatar({
             <stop offset="100%" stopColor="var(--story-ring-to)" />
           </linearGradient>
         </defs>
-        <circle
-          className="home-story-ring"
-          cx={outer / 2}
-          cy={outer / 2}
-          r={(outer - STROKE.unseen) / 2}
-          fill="none"
-          stroke={ring === 'unseen' ? `url(#${gradient})` : 'var(--story-ring-seen)'}
-          strokeWidth={STROKE[ring]}
-          strokeLinecap="round"
-          pathLength={1}
-          strokeDasharray={1}
-        />
+        {(['seen', 'unseen'] as const).map((state) => (
+          <circle
+            key={state}
+            className="home-story-ring transition-opacity duration-300 ease-out"
+            cx={outer / 2}
+            cy={outer / 2}
+            r={(outer - STROKE.unseen) / 2}
+            fill="none"
+            stroke={state === 'unseen' ? `url(#${gradient})` : 'var(--story-ring-seen)'}
+            strokeWidth={STROKE[state]}
+            strokeLinecap="round"
+            pathLength={1}
+            strokeDasharray={1}
+            style={{ opacity: ring === state ? 1 : 0 }}
+          />
+        ))}
       </svg>
       {photo}
     </button>

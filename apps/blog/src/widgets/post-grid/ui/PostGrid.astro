@@ -6,13 +6,15 @@ import PostCard from './PostCard.astro';
 interface Props {
   posts: Post[];
   locale: Locale;
+  /** Gives the newest post a wide card. */
+  featureFirst?: boolean;
 }
 
-const { posts, locale } = Astro.props;
+const { posts, locale, featureFirst = false } = Astro.props;
 ---
 
 <div class="grid">
-  {posts.map((post, index) => <PostCard post={post} locale={locale} index={index} />)}
+  {posts.map((post, index) => <PostCard post={post} locale={locale} featured={featureFirst && index === 0} index={index} />)}
 </div>
 
 <style>

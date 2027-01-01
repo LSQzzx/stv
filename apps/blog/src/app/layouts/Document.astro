@@ -2,8 +2,6 @@
 import SiteShell from './SiteShell.astro';
 import { pageMetadata, type PageMeta } from './metadata';
 import { OG_IMAGE_SIZE, ogImagePath } from '@app/og';
-import { BackLink } from '@features/go-back';
-import { SharePost } from '@features/share-post';
 import { SearchDialog } from '@features/site-search';
 import { SiteHeader } from '@widgets/site-header';
 import { SiteFooter } from '@widgets/site-footer';
@@ -18,7 +16,7 @@ interface Props extends PageMeta {
 
 const { locale, title, description, ogImage = ogImagePath.site(locale), imageAlt = title,
   home = false, post, since, notFound = false } = Astro.props;
-const { canonical, alternates, imageUrl, jsonLd, parents } = pageMetadata(Astro.url.pathname, ogImage, Astro.props);
+const { canonical, alternates, imageUrl, jsonLd } = pageMetadata(Astro.url.pathname, ogImage, Astro.props);
 const siteTitle = t(locale, 'site.title');
 const fullTitle = home ? title : `${title} — ${siteTitle}`;
 ---
@@ -56,18 +54,6 @@ const fullTitle = home ? title : `${title} — ${siteTitle}`;
   <a class="skip" href="#main">{t(locale, 'a11y.skip')}</a>
   <SiteHeader locale={locale} home={home} notFound={notFound} />
   <main id="main" transition:name="page">
-    {parents.length > 0 && (
-      <div class:list={['crumbs page-column', { reading: post || parents.length === 1 }]}>
-        {post && <BackLink locale={locale} />}
-        <nav aria-label={title}>
-          {parents.map(({ name, href }) => <a href={href}>{name}</a>)}
-        </nav>
-        {post && <>
-          <a hidden data-language-hint></a>
-          <SharePost locale={locale} postId={post.id} title={title} />
-        </>}
-      </div>
-    )}
     <slot />
   </main>
   <div class:list={{ 'home-column': home }}>
@@ -75,21 +61,3 @@ const fullTitle = home ? title : `${title} — ${siteTitle}`;
   </div>
   <SearchDialog locale={locale} notFound={notFound} />
 </SiteShell>
-
-<style>
-  .crumbs {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0 16px;
-    margin-block: clamp(12px, 3vw, 40px) 16px;
-    color: var(--muted-foreground);
-    font-size: 14px;
-  }
-  .reading { max-width: calc(var(--measure) + 2 * var(--gutter)); }
-  .crumbs nav { display: flex; flex-wrap: wrap; }
-  .crumbs :global([data-share-post]) { margin-inline-start: auto; }
-  .crumbs a { padding-block: 10px; }
-  .crumbs a + a::before { content: '›'; margin-inline: 12px; color: var(--faint); }
-  .crumbs a:hover { color: var(--foreground); }
-</style>

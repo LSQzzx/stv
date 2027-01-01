@@ -86,7 +86,7 @@ export function StoryViewer(props: StoryViewerProps) {
                 {...gate}
                 aria-hidden="true"
                 onClick={() => onIndexChange(null)}
-                className="absolute inset-0 bg-scrim/85 backdrop-blur-xl"
+                className="absolute inset-0 bg-scrim/92"
               />
               <div className="pointer-events-none absolute inset-0 grid place-items-center sm:p-6">
                 <StoryPanel
@@ -332,7 +332,7 @@ function StoryPanel({
                     ready ? 'opacity-100' : 'opacity-0'
                   )}
                 />
-                <div className="absolute inset-x-0 bottom-0 max-h-[55%] overflow-y-auto bg-substrate/70 px-5 py-4 wrap-anywhere backdrop-blur-md">
+                <div className="absolute inset-x-0 bottom-0 max-h-[55%] overflow-y-auto bg-[linear-gradient(to_top,var(--substrate)_25%,color-mix(in_oklab,var(--substrate)_68%,transparent)_70%,transparent)] px-5 pt-10 pb-4 break-words">
                   <p className="font-medium text-pretty text-substrate-hi">{story.text}</p>
                   {content.html && <StoryBody html={content.html} className="mt-1.5 text-sm" />}
                 </div>

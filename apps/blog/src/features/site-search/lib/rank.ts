@@ -9,10 +9,31 @@ export function prepareSearch(index: SearchIndex) {
   });
 }
 
+const DEFAULT_QUOTA: Record<SearchKind, number> = {
+  post: 4,
+  project: 3,
+  talk: 1,
+  page: 2,
+  topic: 0,
+};
+
 /** Group related hits. An exact name such as "Arion" comes before a mention. */
 export function rank(index: ReturnType<typeof prepareSearch>, query: string, locale: Locale, limit = 10): SearchIndex {
   const phrase = normalize(query);
-  if (!phrase) return index.slice(0, limit).map(({ record }) => record);
+  if (!phrase) {
+    const buckets = new Map<SearchKind, SearchIndex>();
+    for (const { record } of index) {
+      const cap = DEFAULT_QUOTA[record.kind];
+      if (!cap) continue;
+      const list = buckets.get(record.kind) ?? [];
+      if (list.length < cap) {
+        list.push(record);
+        buckets.set(record.kind, list);
+      }
+    }
+    const order: SearchKind[] = ['post', 'project', 'talk', 'page', 'topic'];
+    return order.flatMap((kind) => buckets.get(kind) ?? []).slice(0, limit);
+  }
   const terms = [...new Set(phrase.split(/\s+/))];
   const hits = [];
   for (const { record, titles, text } of index) {

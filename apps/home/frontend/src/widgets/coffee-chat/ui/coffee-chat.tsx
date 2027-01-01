@@ -17,7 +17,7 @@ export function CoffeeChat({ locale }: { locale: Locale }) {
       }
     >
       <p className="mb-4 text-pretty">{coffeeChat.note}</p>
-      <div className="@container overflow-hidden rounded-xl border border-border bg-embed-surface">
+      <div className="@container overflow-hidden rounded-continuous-xl border border-border bg-embed-surface">
         <iframe
           title={coffeeChat.title}
           loading="lazy"

@@ -1,7 +1,6 @@
 ---
 import type { Post } from '@entities/post';
 import { t, type Locale } from '@shared/i18n';
-import { IndexHeading } from '@widgets/topic-bar';
 import { ArchiveTimeline } from '@widgets/archive-timeline';
 
 interface Props {
@@ -13,14 +12,14 @@ const { locale, posts } = Astro.props;
 ---
 
 <section class="archive page-column">
-  <IndexHeading title={t(locale, 'archive.title')} locale={locale} count={posts.length} />
+  <h1 class="page-title">{t(locale, 'archive.title')}</h1>
   <ArchiveTimeline posts={posts} locale={locale} />
 </section>
 
 <style>
   .archive {
     display: grid;
-    gap: clamp(20px, 3vw, 36px);
-    padding-top: clamp(8px, 2vw, 24px);
+    gap: clamp(40px, 6vw, 72px);
+    padding-top: clamp(48px, 9vw, 112px);
   }
 </style>
