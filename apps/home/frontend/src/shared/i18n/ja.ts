@@ -2,12 +2,14 @@ import type { Dictionary } from './types'
 
 export const ja: Dictionary = {
   meta: {
-    title: 'Steven Lynn',
-    description: 'ひとり、荒野をゆく。'
+    title: 'Steven Lynn — Tencent のプロダクトマネージャー',
+    description:
+      'Tencent でプロダクトマネージャーを務める Steven Lynn です。Dify での経験や、開発したオープンソースの AI ツール、記事、登壇資料、写真を紹介します。'
   },
   intro: {
     name: 'Steven Lynn',
-    bio: ['大地コレクター | taste engineer | プロダクトマネージャー | AI を少々']
+    bio: '大地コレクター | taste engineer | プロダクトマネージャー | AI を少々',
+    about: 'プロフィール'
   },
   work: {
     title: '経歴',
@@ -16,7 +18,19 @@ export const ja: Dictionary = {
       dify: { name: 'Dify', role: 'オペレーション', period: '以前' }
     }
   },
+  projects: {
+    title: '主なプロジェクト',
+    all: 'すべてのプロジェクト',
+    summaries: {
+      arion: 'Mac と Windows で使える、端末内で動く音声・ピンイン入力ツール。',
+      'hello-dify': '日本語・中国語・英語の実例で学ぶ Dify チュートリアル。',
+      opentrip: '旅程の投票から費用の精算まで、友人と一緒に旅を計画できるアプリ。'
+    }
+  },
   writing: {
+    archive: 'アーカイブ',
+    topics: 'トピック',
+    original: '本文は中国語',
     title: '執筆',
     all: 'すべての記事'
   },
@@ -63,8 +77,6 @@ export const ja: Dictionary = {
     open: 'ストーリーズを見る',
     dialog: 'ストーリーズ',
     position: (current: number, total: number) => `ストーリー ${current}/${total}`,
-    previous: '前のストーリー',
-    next: '次のストーリー',
     pause: '一時停止',
     play: '再生',
     close: 'ストーリーズを閉じる',
@@ -81,16 +93,6 @@ export const ja: Dictionary = {
     showPlaylist: 'プレイリストを開く',
     hidePlaylist: 'プレイリストを閉じる',
     listen: 'YouTube Music で聴く',
-    unavailable: 'この曲はここでは再生できません',
-    backToPlayer: 'プレーヤーに戻る'
-  },
-  preferences: {
-    open: '言語と外観',
-    language: '言語',
-    darkMode: 'ダークモード'
-  },
-  notFound: {
-    title: 'ページが見つかりません',
-    home: 'ホームに戻る'
+    unavailable: 'この曲はここでは再生できません'
   }
 }

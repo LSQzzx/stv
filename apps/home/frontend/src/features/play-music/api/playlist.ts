@@ -7,17 +7,6 @@ interface TrackEnvelope {
 }
 
 const trackCache = new Map<string, Track>()
-let resolvedPlaylistCache: Track[] | null = null
-
-/** Returns the previously resolved homepage playlist when already cached in memory. */
-export function getCachedPlaylist(): Track[] | null {
-  return resolvedPlaylistCache
-}
-
-/** Stores the resolved homepage playlist in memory across client-router navigations. */
-export function setCachedPlaylist(tracks: Track[]): void {
-  resolvedPlaylistCache = tracks
-}
 
 /**
  * The owner's open `music` issues, newest first, sharing the single GitHub
@@ -33,6 +22,7 @@ export async function listPlaylistEntries(): Promise<PlaylistEntry[]> {
  * synced lyrics) via the site's Worker endpoint `/api/music/<id>`.
  */
 export async function fetchTrack(videoId: string, signal?: AbortSignal): Promise<Track | null> {
+  if (signal?.aborted) return null
   const cached = trackCache.get(videoId)
   if (cached) return cached
 
@@ -44,9 +34,11 @@ export async function fetchTrack(videoId: string, signal?: AbortSignal): Promise
     if (!response.ok) return null
     const envelope = (await response.json()) as TrackEnvelope
     const track = envelope.success && envelope.data?.track ? envelope.data.track : null
-    if (track) trackCache.set(videoId, track)
+    if (signal?.aborted || !track || track.id !== videoId) return null
+    trackCache.set(videoId, track)
     return track
-  } catch {
+  } catch (error) {
+    if (!signal?.aborted) console.error('Could not load playlist track.', error)
     return null
   }
 }

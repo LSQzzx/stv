@@ -5,12 +5,14 @@
  */
 export const en = {
   meta: {
-    title: 'Steven Lynn',
-    description: 'Alone in the wild.'
+    title: 'Steven Lynn — Product Manager at Tencent',
+    description:
+      'I’m Steven Lynn, a product manager at Tencent and formerly on the Dify team. Explore my open-source AI tools, writing, talks, and photography.'
   },
   intro: {
     name: 'Steven Lynn',
-    bio: ['Earth collector | taste engineer | product manager | knows a little AI']
+    bio: 'Earth collector | taste engineer | product manager | knows a little AI',
+    about: 'About me'
   },
   work: {
     title: 'Work',
@@ -19,7 +21,19 @@ export const en = {
       dify: { name: 'Dify', role: 'Operations', period: 'Before' }
     }
   },
+  projects: {
+    title: 'Selected projects',
+    all: 'All projects',
+    summaries: {
+      arion: 'On-device voice and Pinyin input for macOS and Windows.',
+      'hello-dify': 'Hands-on Dify tutorials in English, Chinese, and Japanese.',
+      opentrip: 'Plan trips with friends, vote on itineraries, and split expenses.'
+    }
+  },
   writing: {
+    archive: 'Archive',
+    topics: 'Topics',
+    original: 'Articles in Chinese',
     title: 'Writing',
     all: 'All posts'
   },
@@ -66,8 +80,6 @@ export const en = {
     open: 'Watch stories',
     dialog: 'Stories',
     position: (current: number, total: number) => `Story ${current} of ${total}`,
-    previous: 'Previous story',
-    next: 'Next story',
     pause: 'Pause',
     play: 'Play',
     close: 'Close stories',
@@ -84,16 +96,6 @@ export const en = {
     showPlaylist: 'Show playlist',
     hidePlaylist: 'Hide playlist',
     listen: 'Listen on YouTube Music',
-    unavailable: 'This song can’t be played here',
-    backToPlayer: 'Back to the player'
-  },
-  preferences: {
-    open: 'Language and appearance',
-    language: 'Language',
-    darkMode: 'Dark mode'
-  },
-  notFound: {
-    title: 'Page not found',
-    home: 'Back to the homepage'
+    unavailable: 'This song can’t be played here'
   }
 } as const

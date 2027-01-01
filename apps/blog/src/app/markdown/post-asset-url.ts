@@ -9,10 +9,16 @@ export function postSlugOf(file: VFile): string | undefined {
   return basename(dirname(path));
 }
 
+/** Workers Static Assets exposes HTML files without the extension. Keep scene parameters and anchors. */
+export function postAssetPath(slug: string, name: string): string {
+  const path = name.split(/[?#]/, 1)[0];
+  return `${blogBasePath}${postsBasePath}/${slug}/${path.replace(/\.html$/, '')}${name.slice(path.length)}`;
+}
+
 /** Maps a post-relative asset path (`./demo.html`) to its public URL. */
 export function resolvePostAsset(src: string, file: VFile): string {
   if (!src.startsWith('./')) return src;
   const slug = postSlugOf(file);
   if (!slug) file.fail(`relative asset ${src} outside a post folder`);
-  return `${blogBasePath}${postsBasePath}/${slug}/${src.slice(2)}`;
+  return postAssetPath(slug, src.slice(2));
 }

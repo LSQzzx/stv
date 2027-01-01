@@ -1,25 +1,25 @@
 ---
-import { getInfoPages, infoPagePath } from '@entities/info-page';
+import { IconButton } from '@astrafoundry/design/ui';
+import { primary, siteNavigation, currentSection } from '@features/site-navigation';
 import { LocaleOptions } from '@features/switch-locale';
 import { ThemeToggle } from '@features/switch-theme';
-import { SearchTrigger } from '@features/search-posts';
+import { SearchTrigger } from '@features/site-search';
 import { Icon, MenuPopover, Signature } from '@shared/ui';
 import { LOCALE_META, homeLocalePath, locales, localizePath, stripLocale, t, type Locale } from '@shared/i18n';
 import { site } from '@shared/config';
 
 interface Props {
   locale: Locale;
+  home?: boolean;
+  notFound?: boolean;
 }
 
-const { locale } = Astro.props;
-const current = stripLocale(Astro.url.pathname);
-const pages = await getInfoPages();
-const nav = [
-  { path: '/archive/', label: t(locale, 'nav.archive') },
-  ...pages.map((page) => ({ path: infoPagePath(page.id), label: page.data.title[locale] })),
-];
+const { locale, home = false, notFound = false } = Astro.props;
+const { pathname } = Astro.url;
+const links = siteNavigation(locale);
+const section = notFound ? undefined : currentSection(pathname, links);
 const languages = locales.map((target) => ({
-  href: localizePath(target, current),
+  href: home || notFound ? homeLocalePath(target) : localizePath(target, stripLocale(pathname)),
   lang: LOCALE_META[target].htmlLang,
   name: LOCALE_META[target].name,
   current: target === locale,
@@ -28,7 +28,7 @@ const languages = locales.map((target) => ({
 
 <header class="header" transition:name="site-header">
   <div class="bar" data-material="raised">
-    <a class="brand" href={localizePath(locale, '/')} aria-current={current === '/' ? 'page' : undefined}>
+    <a class="brand" href={links.home.href} aria-label={links.home.label} aria-current={home ? 'page' : undefined} data-nav-link={notFound ? 'home' : undefined}>
       <!-- Kept across navigations, so the signature is written once per visit. -->
       <span class="sign" transition:persist="brand-signature">
         <Signature label={site.author} id="brand-signature" play="load" />
@@ -37,13 +37,13 @@ const languages = locales.map((target) => ({
 
     <nav class="nav" aria-label={t(locale, 'nav.primary')} id="site-menu" popover data-material="raised">
       <ul class="links">
-        <li><a href={homeLocalePath(locale)}>{t(locale, 'nav.home')}</a></li>
         {
-          nav.map(({ path, label }) => {
-            const active = current === path;
+          primary.map((key) => {
+            const { href, label } = links[key];
+            const active = key === section;
             return (
               <li>
-                <a href={localizePath(locale, path)} aria-current={active ? 'page' : undefined}>
+                <a href={href} aria-current={active ? (href === pathname ? 'page' : 'location') : undefined} data-nav-link={notFound ? key : undefined}>
                   {active && <span class="thumb" transition:name="nav-thumb" />}
                   <span class="label">{label}</span>
                 </a>
@@ -56,15 +56,14 @@ const languages = locales.map((target) => ({
 
     <div class="tools">
       <SearchTrigger locale={locale} />
-      <!-- Language and theme, folded into one menu. -->
       <MenuPopover id="site-preferences" label={t(locale, 'preferences.open')} icon="Settings2">
         <LocaleOptions label={t(locale, 'locale.label')} options={languages} />
         <hr />
         <ThemeToggle label={t(locale, 'theme.dark')} />
       </MenuPopover>
-      <button type="button" class="menu" popovertarget="site-menu" aria-label={t(locale, 'nav.primary')}>
+      <IconButton variant="ghost" className="hidden max-[761px]:inline-flex" popoverTarget="site-menu" label={t(locale, 'nav.primary')}>
         <Icon name="Menu" size={17} />
-      </button>
+      </IconButton>
     </div>
   </div>
 </header>
@@ -91,6 +90,7 @@ const languages = locales.map((target) => ({
     display: flex;
     align-items: center;
     gap: 4px;
+    min-width: 0;
     max-width: 100%;
     height: var(--header-bar);
     padding: 7px;
@@ -98,8 +98,9 @@ const languages = locales.map((target) => ({
     @apply capsule;
   }
   .brand {
-    display: grid;
-    place-items: center;
+    display: flex;
+    align-items: center;
+    min-width: 0;
     height: 42px;
     padding-inline: 14px 10px;
     border-radius: 9999px;
@@ -107,10 +108,21 @@ const languages = locales.map((target) => ({
   }
   .sign {
     display: block;
-    height: 34px;
+    min-width: 0;
+    width: 156px;
+    max-width: 100%;
   }
   .sign :global(svg) {
-    height: 100%;
+    width: 100%;
+    height: auto;
+  }
+  .tools :global([data-menu-popover]) {
+    /* Native popovers work without scripting. JS refines the button alignment. */
+    --menu-top: var(--header-height);
+    --menu-right: var(--gutter);
+    max-height: calc(100dvh - var(--menu-top) - 12px);
+    max-width: calc(100vw - var(--menu-right) - var(--gutter));
+    overflow-y: auto;
   }
   .nav {
     display: flex;
@@ -143,7 +155,7 @@ const languages = locales.map((target) => ({
     @apply pressable;
   }
   .links a:hover,
-  .links a[aria-current='page'] {
+  .links a[aria-current] {
     color: var(--foreground);
   }
   .label {
@@ -160,25 +172,28 @@ const languages = locales.map((target) => ({
     align-items: center;
   }
 
-  .menu {
-    display: none;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 9999px;
-    color: var(--muted-foreground);
-    @apply pressable;
+  @media (scripting: none) {
+    .tools :global([data-search-open]),
+    .tools :global([data-theme-toggle]),
+    .tools :global(hr) {
+      display: none;
+    }
   }
 
-  @media (max-width: 760px) {
+  @media (width < 761px) {
     .bar {
       width: 100%;
     }
     .tools {
       margin-inline-start: auto;
     }
-    .menu {
-      display: inline-grid;
+    .brand {
+      padding-inline: 8px;
+    }
+    .tools :global(button[popovertarget]),
+    .tools :global(button[data-search-open]) {
+      width: clamp(36px, 12vw, 44px);
+      height: 44px;
     }
     .nav:not(:popover-open) {
       display: none;
@@ -190,6 +205,8 @@ const languages = locales.map((target) => ({
       align-items: stretch;
       gap: 0;
       width: min(240px, calc(100vw - 2 * var(--gutter)));
+      max-height: calc(100dvh - var(--header-height) - 12px);
+      overflow-y: auto;
       padding: var(--panel-inset);
       transform-origin: top right;
       transition:
@@ -227,7 +244,11 @@ const languages = locales.map((target) => ({
   onPageLoad(() => {
     const menu = document.getElementById('site-menu');
     const closeMenu = () => menu?.matches(':popover-open') && menu.hidePopover();
-    document.addEventListener('astro:before-preparation', closeMenu);
-    return () => document.removeEventListener('astro:before-preparation', closeMenu);
+    const controller = new AbortController();
+    const { signal } = controller;
+    document.addEventListener('astro:before-preparation', closeMenu, { signal });
+    menu?.addEventListener('click', closeMenu, { signal });
+    window.addEventListener('resize', closeMenu, { signal });
+    return () => controller.abort();
   });
 </script>

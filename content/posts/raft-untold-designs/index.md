@@ -13,6 +13,7 @@ topics: [agent, coding]
 icon: 🛶
 cover: ./cover.jpg
 lang: zh
+related: [openclaw-insights, powercontext-shared-memory-across-coding-agents]
 detailsAltered: true
 aiAssisted: true
 notion: 3b53fe3de6dc81cdb269d0880d56d12a

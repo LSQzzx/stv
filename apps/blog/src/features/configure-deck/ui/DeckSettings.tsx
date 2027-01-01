@@ -73,7 +73,11 @@ export function DeckSettings({ host, deck, locale, copy }: Props) {
                 const selected = editions.find((edition) => edition.href === href);
                 const nextLocale = localeFromTag(selected?.lang);
                 if (nextLocale) saveLocalePreference(nextLocale);
-                if (href !== current.href) doc.defaultView?.location.assign(`${href}${doc.defaultView.location.hash}`);
+                if (href !== current.href && doc.defaultView) {
+                  // Canonical language links use the production host. Stay on the current origin in previews.
+                  const { location } = doc.defaultView;
+                  location.assign(new URL(href, location.href).pathname + location.search + location.hash);
+                }
               }}
             />
           </div>

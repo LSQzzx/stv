@@ -1,8 +1,8 @@
 /**
  * Serves each talk's built deck, `content/talks/<slug>/slides/`, at
  * `/talks/<slug>/` in dev, and copies it into the build. A deck is a
- * finished static site with its own scripts and styles: the only change is
- * the link-preview tags (`talk-head.ts`) written into the `<head>` of each
+ * finished static site with its own scripts and styles: the site adds
+ * metadata and a return path (`talk-head.ts`) to each
  * edition's `index.html`, in dev and in the build. A talk's short links
  * (`links` in its `talk.yaml`) become redirects: answered by the dev server,
  * appended to `_redirects` in the build.
@@ -12,7 +12,7 @@ import { appendFileSync, cpSync, createReadStream, existsSync, readFileSync, rea
 import { extname, join, normalize, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
-import { talkLinkName, talkLinkPath, talksBasePath, talkToolPaths } from '../../shared/config/site';
+import { talkEditionPath, talkLinkName, talkLinkPath, talksBasePath, talkToolPaths } from '../../shared/config/site';
 import type { Locale, Localized } from '../../shared/i18n';
 import { talkEditions, withTalkHead, type TalkInfo } from './talk-head';
 
@@ -42,15 +42,16 @@ interface TalkYaml {
   date: string;
   lang: Locale;
   translations?: Locale[];
+  article?: string;
   links?: Record<string, string>;
 }
 
 /** A talk's `talk.yaml`, read directly; the content schema has validated it by the time a hook runs. */
 const readTalk = (talksDir: string, slug: string) => parse(readFileSync(join(talksDir, slug, 'talk.yaml'), 'utf8')) as TalkYaml;
 
-function talkInfo(talksDir: string, slug: string): TalkInfo {
-  const { title, event, date, lang, translations = [] } = readTalk(talksDir, slug);
-  return { slug, title, event, date: new Date(date), lang, translations };
+export function talkInfo(talksDir: string, slug: string): TalkInfo {
+  const { title, event, date, lang, article, translations = [] } = readTalk(talksDir, slug);
+  return { slug, title, event, date: new Date(date), lang, article, translations };
 }
 
 /** Each edition's page inside a deck folder: `index.html` for the default language, `<locale>/index.html` for a translation. */
@@ -126,6 +127,7 @@ export function talkDecks(): AstroIntegration {
       },
       'astro:build:done': ({ dir, logger }) => {
         const slugs = decks();
+        const redirects: string[] = [];
         for (const slug of slugs) {
           const target = fileURLToPath(new URL(`.${talksBasePath}/${slug}/`, dir));
           const source = join(talksDir, slug, SLIDES);
@@ -137,11 +139,13 @@ export function talkDecks(): AstroIntegration {
           for (const { edition, file } of editionPages(target, talk)) {
             if (!existsSync(file)) throw new Error(`content/talks/${slug}: no ${edition} edition at ${SLIDES}/${relative(target, file)}`);
             writeFileSync(file, withTalkHead(readFileSync(file, 'utf8'), talk, edition, `content/talks/${slug}/${SLIDES}/${relative(target, file)}`));
+            const path = talkEditionPath(slug, edition, talk.lang);
+            redirects.push(`/blog${path} ${path} 301`, `/blog${path.slice(0, -1)} ${path} 301`);
           }
+          for (const [name, target] of talkLinks(talksDir, slug)) redirects.push(`${talkLinkPath(slug, name)} ${target} 302`);
         }
-        const redirects = slugs.flatMap((slug) => talkLinks(talksDir, slug).map(([name, target]) => `${talkLinkPath(slug, name)} ${target} 302`));
         if (redirects.length) appendFileSync(fileURLToPath(new URL('_redirects', dir)), `${redirects.join('\n')}\n`);
-        logger.info(`copied ${slugs.length} talk decks, ${redirects.length} short links`);
+        logger.info(`copied ${slugs.length} talk decks, ${redirects.length} redirects`);
       },
     },
   };

@@ -23,7 +23,7 @@ test('the homepage keeps three locales and links to published posts in the same 
     const posts = [...html.matchAll(/href="(\/blog\/(?:(?:en|ja)\/)?posts\/[^"]+\/)"/g)];
     assert.equal(posts.length, 5);
     for (const [, url] of posts) {
-      assert.ok(url.startsWith(blog), url);
+      assert.ok(url.startsWith('/blog/posts/'), url);
       assert.ok(await output(`${url.slice(1)}index.html`));
     }
   }
@@ -43,11 +43,9 @@ test('blog pages, alternate languages, search, OG and giscus point to the new UR
     }
     const post = 'posts/amex-debit-cgbc/';
     const html = await output(`${prefix}${post}index.html`);
-    assert.ok(html.includes(`rel="canonical" href="https://stv.pm/${prefix}${post}"`));
-    assert.ok(html.includes(`hreflang="en" href="https://stv.pm/blog/en/${post}"`));
-    assert.ok(html.includes(`hreflang="ja" href="https://stv.pm/blog/ja/${post}"`));
-    assert.ok(html.includes(`hreflang="zh-CN" href="https://stv.pm/blog/${post}"`));
-    assert.ok(html.includes(`hreflang="x-default" href="https://stv.pm/blog/${post}"`));
+    assert.ok(html.includes(`rel="canonical" href="https://stv.pm/blog/${post}"`));
+    assert.doesNotMatch(html, /<link [^>]*hreflang=/);
+    assert.ok(html.includes('data-locale-options'));
     assert.ok(html.includes('href="/blog/posts/amex-debit-citic/"'));
     assert.ok(html.includes('data-term="amex-debit-cgbc"'));
     assert.ok(html.includes('https://stv.pm/blog/giscus/light.css'));
@@ -57,8 +55,9 @@ test('blog pages, alternate languages, search, OG and giscus point to the new UR
     assert.equal(story.readUInt16BE(), 0xffd8);
     assert.ok(html.includes(`data-card="/${prefix}og/posts/amex-debit-cgbc/story.jpg"`));
   }
-  assert.ok(JSON.stringify(search).includes('/blog/en/posts/amex-debit-cgbc/'));
-  assert.ok(JSON.stringify(search).includes('/blog/ja/posts/amex-debit-cgbc/'));
+  assert.deepEqual(new Set(search.map(({ kind }) => kind)), new Set(['project', 'talk', 'post', 'topic', 'page']));
+  assert.ok(search.some(({ url }) => url === '/blog/posts/amex-debit-cgbc/'));
+  assert.ok(search.some(({ url }) => url.en === '/blog/en/projects/#arion'));
   assert.match(await output('blog/giscus/dark.css'), /@font-face/);
   assert.match(await output('404.html'), /name="robots" content="noindex"/);
   assert.doesNotMatch(await output('404.html'), /rel="alternate"[^>]*hreflang=/);
@@ -74,12 +73,14 @@ test('all three feeds publish links at the new address and keep legacy GUIDs for
     ['ja/', false],
   ]) {
     const rss = await output(`blog/${locale}rss.xml`);
+    assert.ok(rss.includes(`<link>https://stv.pm/blog/${locale}</link>`));
+    assert.ok(rss.includes(`<language>${locale.slice(0, -1) || 'zh-CN'}</language>`));
     const items = [...rss.matchAll(/<item>.*?<\/item>/gs)];
     assert.ok(items.length > 0);
     for (const [item] of items) {
       const [, suffix] = item.match(/<link>https:\/\/stv\.pm\/blog\/([^<]+)<\/link>/) ?? [];
-      assert.ok(suffix?.startsWith(`${locale}posts/`), item);
-      const expectedGuid = legacy ? `https://blog.stv.pm/${suffix}` : `https://stv.pm/blog/${suffix}`;
+      assert.ok(suffix?.startsWith('posts/'), item);
+      const expectedGuid = legacy ? `https://blog.stv.pm/${locale}${suffix}` : `https://stv.pm/blog/${locale}${suffix}`;
       assert.ok(item.includes(`<guid isPermaLink="true">${expectedGuid}</guid>`));
     }
   }
@@ -97,6 +98,10 @@ test('embedded HTML and other passthrough files keep their bytes at the migrated
     for (const file of await readdir(new URL(`${post.name}/`, content))) {
       if (!/\.(html|mov|mp4|webm|pdf)$/i.test(file)) continue;
       const asset = `${post.name}/${encodeURIComponent(file)}`;
+      if (!await readFile(new URL(`blog/posts/${post.name}/index.html`, dist)).then(() => true, () => false)) {
+        await assert.rejects(readFile(new URL(`blog/posts/${asset}`, dist)), { code: 'ENOENT' });
+        continue;
+      }
       assert.deepEqual(
         await readFile(new URL(`blog/posts/${asset}`, dist)),
         await readFile(new URL(asset, content)),
@@ -121,8 +126,9 @@ test('each talk deck is served whole at /talks/<slug>/ and the homepage links to
       const built = await readFile(new URL(`talks/${talk.name}/${path}`, dist));
       const source = await readFile(new URL(path, slides));
       if (/^(?:[a-z]{2}\/)?index\.html$/.test(path)) {
-        // An edition's page gains its link-preview tags before </head> and is otherwise the deck's own.
-        const [page, deck] = [built.toString(), source.toString()];
+        // The integration adds metadata and an exit from the deck, preserving the slides.
+        const page = built.toString().replace(/<nav class="deck-nav">.*?<\/nav>/, '');
+        const deck = source.toString();
         const end = deck.indexOf('</head>');
         assert.ok(page.startsWith(deck.slice(0, end)) && page.endsWith(deck.slice(end)), path);
         assert.match(page.slice(end, page.length - deck.length + end), /^(?:<(?:meta|link) [^>]*>\n)+$/, path);
@@ -150,7 +156,8 @@ test('muShenzhen publishes Chinese and English editions with matching slide anch
     assert.ok(html.includes('hreflang="en"'));
     assert.ok(html.includes('hreflang="zh-CN"'));
     assert.ok(!html.includes('hreflang="ja"'));
-    assert.doesNotMatch(html, /<a\b[^>]*\bhreflang=/i);
+    assert.match(html, /<a [^>]*data-edition [^>]*hreflang=/);
+    assert.ok(html.includes('href="/blog/posts/powercontext-shared-memory-across-coding-agents/"'));
   }
   for (const [page, edition, lang] of [['', 'en/', 'en'], ['zh/', '', 'zh-CN'], ['ja/', '', 'zh-CN']]) {
     const home = await output(`${page}index.html`);
@@ -177,9 +184,24 @@ test('muShenzhen publishes Chinese and English editions with matching slide anch
   assert.match(redirects, /^\/talks\/mushenzhen-aaif-2026\/grok https:\/\/cursor\.com\/grok-bot\/link\/v1\/prompt\?text=\S+ 302$/m);
   assert.match(await output('talks/_shared/mobile-guide.js'), /export function mountMobileGuide\b/);
   assert.match(await output('talks/_shared/mobile-guide.css'), /prefers-reduced-motion/);
-  assert.match(await output('talks/_shared/deck-console.js'), /redirectToPreferredLocale/);
-  assert.ok((await output('index.html')).includes('localStorage.getItem(key)'));
-  assert.ok((await output('blog/index.html')).includes('localStorage.getItem(key)'));
+  assert.doesNotMatch(await output('talks/_shared/deck-console.js'), /redirectToPreferredLocale/);
+  for (const edition of [path, `${path}en/`]) {
+    assert.ok(redirects.includes(`/blog/${edition} /${edition} 301`));
+    assert.ok(redirects.includes(`/blog/${edition.slice(0, -1)} /${edition} 301`));
+  }
+  const article = await output('blog/posts/raft-untold-designs/index.html');
+  const diagramRules = redirects.split('\n').filter((line) => line.startsWith('/blog/posts/raft-untold-designs/'));
+  assert.equal(diagramRules.length, 22);
+  for (const rule of diagramRules) {
+    const [source, destination, status] = rule.split(' ');
+    const [page, id] = destination.split('#');
+    assert.equal(status, '301');
+    assert.equal(page, '/blog/posts/raft-untold-designs/');
+    assert.ok(article.includes(`id="${id}"`), source);
+  }
+  for (const suffix of ['', '.html']) {
+    assert.ok(redirects.includes(`/blog/posts/raft-untold-designs/trace-upload${suffix} /blog/posts/raft-untold-designs/#fig-trace-upload 301`));
+  }
   assert.ok((await output('talks/remote/zh/index.html')).includes('hreflang="en"'));
   assert.doesNotMatch(await output('talks/console/zh/index.html'), /rel="alternate"[^>]*hreflang=/);
 });
@@ -214,6 +236,144 @@ test('dev-only publish studio is completely absent from production builds', asyn
     if (/\.(html|js|mjs|css)$/.test(entry.name)) {
       const text = await readFile(join(entry.parentPath, entry.name), 'utf8');
       assert.ok(!text.includes('/__studio/api/'), `unexpected studio API reference in ${rel}`);
+    }
+  }
+});
+
+test('article images have local responsive sources and embedded HTML loads directly with noindex', async () => {
+  const { fromHtml } = await import('hast-util-from-html');
+  const { visit } = await import('unist-util-visit');
+  const files = new Set(await readdir(dist, { recursive: true }));
+  const headers = await output('_headers');
+  let figures = 0;
+  let embeds = 0;
+  for (const file of files) {
+    if (!/^blog\/posts\/[^/]+\/index\.html$/.test(file)) continue;
+    const tree = fromHtml(await output(file));
+    visit(tree, 'element', (node, _, parent) => {
+      const { src, srcSet, sizes, width, height, loading, decoding } = node.properties;
+      if (node.tagName === 'img' && parent?.tagName === 'figure' &&
+          parent.properties.className?.some((name) => name === 'figure' || name === 'gallery-item')) {
+        assert.match(src, /^\/_astro\//, file);
+        assert.ok(files.has(src.slice(1)), src);
+        assert.ok(width > 0 && height > 0 && sizes && srcSet, src);
+        assert.ok(node.properties.alt?.trim(), `Missing image description: ${file} → ${src}`);
+        assert.equal(loading, 'lazy', src);
+        assert.equal(decoding, 'async', src);
+        for (const candidate of srcSet.split(', ')) {
+          const [url, descriptor] = candidate.split(' ');
+          assert.match(descriptor, /^\d+w$/, src);
+          assert.ok(files.has(url.slice(1)), url);
+        }
+        figures++;
+      }
+      if (node.tagName === 'iframe' && src?.startsWith('/blog/posts/')) {
+        const { pathname } = new URL(src, 'https://stv.pm');
+        assert.ok(!pathname.endsWith('.html'), src);
+        assert.ok(files.has(decodeURIComponent(pathname.slice(1)) + '.html'), src);
+        assert.ok(headers.includes(`\n${pathname}\n  X-Robots-Tag: noindex`), src);
+        embeds++;
+      }
+    });
+  }
+  assert.ok(figures > 0 && embeds > 0);
+});
+
+test('every published route, alternate, fragment and search result resolves to the right content', async () => {
+  const { fromHtml } = await import('hast-util-from-html');
+  const { toString } = await import('hast-util-to-string');
+  const { visit } = await import('unist-util-visit');
+  const origin = 'https://stv.pm';
+  const files = new Set(await readdir(dist, { recursive: true }));
+  const pages = new Map();
+  const canonical = new Set();
+  const descriptions = new Set();
+  for (const file of files) {
+    if (!/(^|\/)index\.html$/.test(file) || /^talks\/(console|remote)\//.test(file)) continue;
+    const path = '/' + file.slice(0, -'index.html'.length);
+    const tree = fromHtml(await output(file));
+    const page = { targets: new Set(), links: [], alternates: [], headings: [], schemas: [], canonicals: [] };
+    visit(tree, 'element', (node) => {
+      const { id, href, rel, name, content, type, lang } = node.properties;
+      if (id) page.targets.add(id);
+      if (node.tagName === 'a' && href) page.links.push(href);
+      if (node.tagName === 'html') page.lang = lang;
+      if (node.tagName === 'meta' && name === 'description') page.description = content;
+      if (node.tagName === 'link' && rel?.includes('canonical')) page.canonicals.push(href);
+      if (node.tagName === 'link' && rel?.includes('alternate') && node.properties.hrefLang) {
+        page.alternates.push([node.properties.hrefLang, href]);
+      }
+      if (node.tagName === 'script' && type === 'application/ld+json') page.schemas.push(...JSON.parse(toString(node))['@graph']);
+      if (/^h[1-6]$/.test(node.tagName)) page.headings.push(Number(node.tagName[1]));
+      if ('dataArticle' in node.properties) page.body = toString(node);
+    });
+    const original = path.replace(/^\/blog\/(en|ja)\/posts\//, '/blog/posts/');
+    assert.deepEqual(page.canonicals, [origin + original], path);
+    assert.ok(page.description, path);
+    if (path === original) canonical.add(origin + path);
+    const deck = path.startsWith('/talks/');
+    const post = path.includes('/posts/');
+    assert.equal(page.alternates.length, post ? 0 : deck ? 2 : 4, path);
+    if (!deck) {
+      assert.equal(page.headings.filter((n) => n === 1).length, 1, path);
+      assert.equal(page.headings[0], 1, path);
+      if (post) {
+        for (const [i, level] of page.headings.entries()) {
+          if (i) assert.ok(level <= page.headings[i - 1] + 1, path + ' ' + page.headings);
+        }
+      }
+      if (path === original) {
+        assert.ok(page.schemas.some((schema) => schema.url === origin + path && schema.inLanguage === page.lang), path);
+        if (post) {
+          assert.ok(page.schemas.some((s) => s['@type'] === 'BlogPosting' && s.author?.name && s.headline), path);
+          assert.ok(page.schemas.some((s) => s['@type'] === 'BreadcrumbList' && s.itemListElement.length === 3), path);
+        }
+      } else assert.equal(page.schemas.length, 0, path);
+      if (!post) {
+        assert.ok(!descriptions.has(page.description), path);
+        descriptions.add(page.description);
+      }
+    }
+    pages.set(path, page);
+  }
+
+  const locations = [...(await output('sitemap-0.xml')).matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => url);
+  assert.deepEqual(locations.sort(), [...canonical].sort());
+  const checkLink = (from, href) => {
+    const url = new URL(href, origin + from);
+    assert.ok(!['blog.stv.lol', 'blog.stv.pm'].includes(url.hostname), from + ' → ' + href);
+    if (url.origin !== origin) return;
+    const target = pages.get(url.pathname);
+    const context = from + ' → ' + href;
+    if (!target) return assert.ok(files.has(decodeURIComponent(url.pathname.slice(1))), context);
+    if (url.hash) assert.ok(target.targets.has(decodeURIComponent(url.hash.slice(1))), context);
+  };
+  for (const [path, page] of pages) {
+    for (const href of page.links) checkLink(path, href);
+    for (const [lang, href] of page.alternates) {
+      assert.ok(canonical.has(href), href);
+      const alternate = pages.get(new URL(href).pathname);
+      if (lang !== 'x-default') assert.equal(lang, alternate.lang, href);
+      assert.ok(alternate.alternates.some(([tag, url]) => tag === page.lang && url === origin + path), href);
+    }
+  }
+  const search = JSON.parse(await output('blog/search-index.json'));
+  for (const { url } of search) {
+    for (const href of typeof url === 'string' ? [url] : Object.values(url)) checkLink('/', href);
+  }
+  for (const page of ['projects', 'friends', 'about']) {
+    const editions = ['/blog/', '/blog/en/', '/blog/ja/'].map((root) => pages.get(root + page + '/').body);
+    assert.ok(editions.every(Boolean) && new Set(editions).size === 3, page);
+  }
+  for (const [home, blog] of [['/', '/blog/en/'], ['/ja/', '/blog/ja/'], ['/zh/', '/blog/']]) {
+    const links = pages.get(home).links;
+    for (const suffix of ['', 'projects/', 'about/', 'friends/', 'archive/', '#topics']) {
+      assert.ok(links.includes(blog + suffix), home + ' → ' + blog + suffix);
+    }
+    for (const suffix of ['#talks', '#photos', '#coffee-chat']) assert.ok(links.includes(home + suffix), home + suffix);
+    const writing = pages.get(blog).links;
+    for (const url of canonical) {
+      if (url.includes('/posts/')) assert.ok(writing.includes(new URL(url).pathname), blog + ' → ' + url);
     }
   }
 });

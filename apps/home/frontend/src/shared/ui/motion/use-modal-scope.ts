@@ -1,7 +1,7 @@
 'use client'
 // From beui.dev (lib/hooks/use-modal-scope)
 
-import { type RefObject, useEffect, useLayoutEffect, useRef } from 'react'
+import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 const FOCUSABLE =
   'button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'
@@ -12,21 +12,30 @@ let previousOverflow = ''
 /** A portal root owns sibling inertness and scroll locking until its open state ends. */
 export function useModalScope(
   open: boolean,
-  root: RefObject<HTMLElement | null>,
   panel: RefObject<HTMLElement | null>,
   onClose: () => void
 ) {
+  // Astro can replace the body contents before React unmounts its islands.
+  // Own the container so React always removes its children from the same parent.
+  const [root] = useState(() =>
+    typeof document === 'undefined' ? null : document.createElement('div')
+  )
+  useLayoutEffect(() => {
+    if (!root) return
+    document.body.append(root)
+    return () => root.remove()
+  }, [root])
+
   const close = useRef(onClose)
   useLayoutEffect(() => {
     close.current = onClose
   })
   useEffect(() => {
-    if (!open || !root.current || !panel.current) return
+    if (!open || !root || !panel.current) return
     const returnFocus =
       document.activeElement instanceof HTMLElement ? document.activeElement : null
     const siblings = Array.from(document.body.children).filter(
-      (element): element is HTMLElement =>
-        element instanceof HTMLElement && element !== root.current
+      (element): element is HTMLElement => element instanceof HTMLElement && element !== root
     )
     for (const element of siblings) {
       const owner = inertOwners.get(element) ?? { count: 0, previous: element.inert }
@@ -45,15 +54,11 @@ export function useModalScope(
     const focusFirst = () => (focusables()[0] ?? panel.current)?.focus({ preventScroll: true })
     focusFirst()
     const onFocus = (event: FocusEvent) => {
-      if (
-        event.target instanceof Node &&
-        !panel.current?.contains(event.target) &&
-        !root.current?.inert
-      )
+      if (event.target instanceof Node && !panel.current?.contains(event.target) && !root.inert)
         focusFirst()
     }
     const onKey = (event: KeyboardEvent) => {
-      if (root.current?.inert) return
+      if (root.inert) return
       if (event.key === 'Escape') {
         event.preventDefault()
         event.stopPropagation()
@@ -91,4 +96,5 @@ export function useModalScope(
         returnFocus.focus({ preventScroll: true })
     }
   }, [open, root, panel])
+  return root
 }

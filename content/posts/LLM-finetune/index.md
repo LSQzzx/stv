@@ -12,6 +12,7 @@ tags: [LLM]
 topics: [coding]
 cover: ./cover.jpg
 lang: zh
+related: [LLM-on-phone]
 detailsAltered: true
 aiAssisted: true
 notion: 1333fe3de6dc81d1b7dfe60db8a83ffa
@@ -47,7 +48,7 @@ repo:
 
 建议先上huggingface/魔搭社区上找找有没有数据集，注意内容最好是<b>提问-回答</b>格式的，比如这种：
 
-![数据格式](https://cdn.statically.io/gh/stvlynn/cloudimg@master/blog/2310/%E6%88%AA%E5%B1%8F2024-05-05-15.47.03.5ohhboc9rvs0.webp)
+![数据格式](./training-data.webp)
 
 如果找到的是文章格式的也没有关系，后面会写怎么做预处理。
 
@@ -71,7 +72,7 @@ repo:
 
 注册登陆Autodl，新建容器，镜像选择社区镜像，如图，选择xxxiu的镜像
 
-![镜像选择](https://cdn.statically.io/gh/stvlynn/cloudimg@master/blog/2310/%E6%88%AA%E5%B1%8F2024-05-05-15.57.48.64azw5ipm180.webp)
+![镜像选择](./image-selection.webp)
 
 注意，可能会因为CUDA版本过低导致无法选择该实例，换一台机器就行
 
@@ -214,11 +215,11 @@ bash /root/LLaMA-Factory/chuli/one.sh
 
 回到autodl的管理界面，找到 `自定义服务` ，跟着上面教程把主机代理到本地就行
 
-![自定义服务](https://cdn.statically.io/gh/stvlynn/cloudimg@master/blog/2310/%E6%88%AA%E5%B1%8F2024-05-05-16.44.10.6r2pjzjryw40.webp)
+![自定义服务](./custom-service.webp)
 
 打开 localhost:6006 就会看到如下界面
 
-![webui](https://cdn.statically.io/gh/stvlynn/cloudimg@master/blog/2310/%E6%88%AA%E5%B1%8F2024-05-04-12.35.15.38n4277bkeg0.webp)
+![webui](./webui.webp)
 
 如果看不懂英文就把语言切到zh
 
@@ -236,7 +237,7 @@ bash /root/LLaMA-Factory/chuli/one.sh
 
 这个时候注意观察旁边的损失曲线，可以对照下面的图像
 
-![损失曲线](https://cdn.statically.io/gh/stvlynn/cloudimg@master/blog/2310/image.3wj3i9ak4ya0.webp)
+![损失曲线](./loss-curve.webp)
 
 左上角的显示出无法学到任何信息，可能需要进行一些平滑处理以更好理解；第二个图像则展现了典型的过拟合现象；第三个图像则表现出更为严重的过拟合情况；第四个图像损失值未趋于稳定，可能是训练不足；第五个图像经历了较长的迭代才逐渐收敛，显示出权重初始化过小，或者数据集中可能存在错误数据（比如猫数据集中包含了狗的图像），导致神经网络花费大量时间在这些不相关数据上；而最后一个图像随着学习过程，损失值逐渐增大，可能是出现了“梯度爆炸”的情况。
 

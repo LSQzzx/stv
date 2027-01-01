@@ -1,39 +1,35 @@
 ---
 import { Image } from 'astro:assets';
-import { postPath, type Post } from '@entities/post';
+import type { Post } from '@entities/post';
 import { topicMessage } from '@entities/topic';
-import { formatDate, isoDate, localizePath, t, type Locale } from '@shared/i18n';
+import { formatDate, isoDate, languageTags, postContentPath, t, type Locale } from '@shared/i18n';
 
 interface Props {
   post: Post;
   locale: Locale;
-  featured?: boolean;
   index: number;
 }
 
-/** Cards above the fold on a wide screen load and decode their covers eagerly. */
-const EAGER_COVERS = 6;
-
-const { post, locale, featured = false, index } = Astro.props;
-const { title, summary, date, topics, cover } = post.data;
+const { post, locale, index } = Astro.props;
+const { title, date, topics, cover } = post.data;
 ---
 
-<article class:list={['card', { featured }]} style={`--n:${index}`}>
-  <a class="link" href={localizePath(locale, postPath(post.id))}>
+<article class="card" style={`--n:${index}`}>
+  <a class="link" href={postContentPath(post.id, post.data.lang)} hreflang={languageTags[post.data.lang]}>
     <div class="cover">
       <Image
         src={cover}
         alt=""
-        widths={featured ? [640, 960, 1440] : [400, 640, 960]}
-        sizes={featured ? '(min-width: 1100px) 720px, 100vw' : '(min-width: 1100px) 400px, (min-width: 700px) 50vw, 100vw'}
-        loading={index < EAGER_COVERS ? 'eager' : 'lazy'}
-        decoding={index < EAGER_COVERS ? 'sync' : 'async'}
+        widths={[400, 640, 960]}
+        sizes="(min-width: 1100px) 360px, (min-width: 700px) 46vw, 92vw"
+        loading={index === 0 ? 'eager' : 'lazy'}
+        fetchpriority={index === 0 ? 'high' : 'auto'}
+        decoding="async"
         data-post-cover={post.id}
       />
     </div>
     <div class="body">
       <h2 class="title">{title[locale]}</h2>
-      {featured && <p class="summary">{summary[locale]}</p>}
       <p class="meta">
         <span>{t(locale, topicMessage(topics[0]))}</span>
         <time datetime={isoDate(date)} class="tabular">{formatDate(date, locale)}</time>
@@ -69,9 +65,11 @@ const { title, summary, date, topics, cover } = post.data;
     @apply rounded-continuous-panel;
   }
   /* Rise in on the initial hard load only; never replay after client-router swaps. */
-  :global(html:not([data-client-navigated]):not([data-astro-transition])) .card {
-    animation: card-in 320ms var(--ease-out) both;
-    animation-delay: calc(min(var(--n), 6) * 30ms);
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html:not([data-client-navigated]):not([data-astro-transition])) .card:nth-child(-n+6) {
+      animation: card-in 320ms var(--ease-out) both;
+      animation-delay: calc(var(--n) * 30ms);
+    }
   }
   @keyframes card-in {
     from {
@@ -122,22 +120,19 @@ const { title, summary, date, topics, cover } = post.data;
     padding: 16px 12px 10px;
   }
   .title {
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
     font-size: 17px;
     font-weight: 500;
     line-height: 1.42;
     letter-spacing: -0.005em;
   }
-  .summary {
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    font-size: 15px;
-    line-height: 1.65;
-    color: var(--muted-foreground);
-  }
   .meta {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     gap: 12px;
     margin-top: auto;
@@ -146,42 +141,7 @@ const { title, summary, date, topics, cover } = post.data;
     color: var(--muted-foreground);
   }
 
-  .featured {
-    grid-column: 1 / -1;
-  }
-  .featured .title {
-    font-family: var(--font-stack-display);
-    font-size: clamp(24px, 3vw, 38px);
-    font-weight: 400;
-    line-height: 1.2;
-    letter-spacing: -0.02em;
-    font-variation-settings: 'opsz' 96, 'SOFT' 50;
-  }
-  :global(:is(:lang(zh), :lang(ja))) .featured .title {
-    letter-spacing: 0;
-  }
-  @media (min-width: 900px) {
-    .featured .link {
-      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-      grid-template-rows: none;
-    }
-    .featured .body {
-      justify-content: flex-end;
-      gap: 14px;
-      padding: 28px 24px 20px 32px;
-    }
-    .featured .summary {
-      -webkit-line-clamp: 4;
-      font-size: 15.5px;
-    }
-    .featured .meta {
-      margin-top: 0;
-      padding-top: 10px;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .card {
-      animation: none;
-    }
+  .link:focus-visible .title {
+    -webkit-line-clamp: unset;
   }
 </style>

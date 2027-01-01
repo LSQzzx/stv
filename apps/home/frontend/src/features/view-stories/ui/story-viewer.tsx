@@ -1,7 +1,7 @@
 'use client'
 
 import { ArrowUpRight, Pause, Play, X } from 'lucide-react'
-import { AnimatePresence, motion, type PanInfo, useReducedMotion } from 'motion/react'
+import { AnimatePresence, motion, type PanInfo, useIsPresent, useReducedMotion } from 'motion/react'
 import {
   type KeyboardEvent,
   type PointerEvent,
@@ -16,9 +16,9 @@ import { createPortal } from 'react-dom'
 import { formatMomentAge, type Moment } from '@/entities/moment'
 import type { Avatar } from '@/entities/profile'
 import { getCopy, LOCALE_META, type Locale } from '@/shared/i18n'
-import { cn, EASE_DRAWER, EASE_OUT, useIsClient } from '@/shared/lib'
+import { cn, EASE_DRAWER, EASE_OUT } from '@/shared/lib'
 import { PresenceGate, useModalScope } from '@/shared/ui/motion'
-import { storyContent, storyTextLength } from '../lib/story-content'
+import { storyContent } from '../lib/story-content'
 
 /** A story stays up for five seconds, plus time to read whatever it says. */
 const BASE_MS = 5_000
@@ -56,63 +56,55 @@ export interface StoryViewerProps {
  */
 export function StoryViewer(props: StoryViewerProps) {
   const { index, stories, origin, locale, onIndexChange } = props
-  const mounted = useIsClient()
   const reduce = useReducedMotion() ?? false
-  const root = useRef<HTMLDivElement>(null)
   const panel = useRef<HTMLDivElement>(null)
-  const open = mounted && index !== null
-  useModalScope(open, root, panel, () => onIndexChange(null))
-  if (!mounted) return null
+  const open = index !== null
+  const root = useModalScope(open, panel, () => onIndexChange(null))
+  if (!root) return null
 
   const story = index === null ? undefined : stories[index]
-  const reach = Math.hypot(
-    Math.max(origin.x, window.innerWidth - origin.x),
-    Math.max(origin.y, window.innerHeight - origin.y)
-  )
   const at = `${origin.x}px ${origin.y}px`
   const reveal = reduce
     ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } }
     : {
         initial: { clipPath: `circle(0px at ${at})` },
-        animate: { clipPath: `circle(${reach}px at ${at})` },
+        animate: { clipPath: `circle(150vmax at ${at})` },
         exit: { clipPath: `circle(0px at ${at})` }
       }
 
   return createPortal(
-    <div ref={root}>
-      <AnimatePresence>
-        {story && index !== null && (
-          <PresenceGate>
-            {({ gate }) => (
-              <motion.div
-                {...reveal}
-                transition={{ duration: reduce ? 0.15 : 0.5, ease: EASE_DRAWER }}
-                className="fixed inset-0 z-[100]"
-              >
-                <div
-                  {...gate}
-                  aria-hidden="true"
-                  onClick={() => onIndexChange(null)}
-                  className="absolute inset-0 bg-scrim/85 backdrop-blur-xl"
+    <AnimatePresence>
+      {story && index !== null && (
+        <PresenceGate>
+          {({ gate }) => (
+            <motion.div
+              {...reveal}
+              transition={{ duration: reduce ? 0.15 : 0.5, ease: EASE_DRAWER }}
+              className="fixed inset-0 z-[100]"
+            >
+              <div
+                {...gate}
+                aria-hidden="true"
+                onClick={() => onIndexChange(null)}
+                className="absolute inset-0 bg-scrim/85 backdrop-blur-xl"
+              />
+              <div className="pointer-events-none absolute inset-0 grid place-items-center sm:p-6">
+                <StoryPanel
+                  {...props}
+                  story={story}
+                  index={index}
+                  panelRef={panel}
+                  gate={gate}
+                  reduce={reduce}
+                  intlLocale={LOCALE_META[locale].intl}
                 />
-                <div className="pointer-events-none absolute inset-0 grid place-items-center sm:p-6">
-                  <StoryPanel
-                    {...props}
-                    story={story}
-                    index={index}
-                    panelRef={panel}
-                    gate={gate}
-                    reduce={reduce}
-                    intlLocale={LOCALE_META[locale].intl}
-                  />
-                </div>
-              </motion.div>
-            )}
-          </PresenceGate>
-        )}
-      </AnimatePresence>
-    </div>,
-    document.body
+              </div>
+            </motion.div>
+          )}
+        </PresenceGate>
+      )}
+    </AnimatePresence>,
+    root
   )
 }
 
@@ -141,25 +133,43 @@ function StoryPanel({
   const content = useMemo(() => storyContent(story.html), [story.html])
   const duration = Math.min(
     LONGEST_MS,
-    BASE_MS + storyTextLength(story.text, story.html) * PER_CHARACTER_MS
+    BASE_MS + (story.text.length + content.textLength) * PER_CHARACTER_MS
   )
   const [paused, setPaused] = useState(false)
   const [held, setHeld] = useState(false)
-  const [hidden, setHidden] = useState(false)
+  const [hidden, setHidden] = useState(() => document.hidden)
+  const present = useIsPresent()
   /** Bumped to play the current story again from the start. */
   const [replay, setReplay] = useState(0)
   const press = useRef<{ x: number; y: number; timer: number } | null>(null)
   /** The picture that finished loading; a story's time starts once its picture is in. */
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null)
   const imageSrc = content.image?.src ?? null
+  const picture = useRef<HTMLImageElement>(null)
+  const imageReady = (img: HTMLImageElement) => {
+    if (picture.current === img) setLoadedSrc(img.src)
+  }
+  useEffect(() => {
+    if (picture.current?.complete) setLoadedSrc(picture.current.src)
+  }, [imageSrc])
   const ready = imageSrc === null || loadedSrc === imageSrc
-  const running = ready && !paused && !held && !hidden
+  const running = ready && present && !paused && !held && !hidden
   const nextImageSrc = useMemo(() => {
     const next = stories[index + 1]
     return next ? storyContent(next.html).image?.src : undefined
   }, [stories, index])
 
-  useEffect(() => onSeen(story.id), [onSeen, story.id])
+  useEffect(() => {
+    if (ready && present) onSeen(story.id)
+  }, [onSeen, present, ready, story.id])
+
+  useEffect(() => {
+    setHeld(false)
+    return () => {
+      if (press.current) window.clearTimeout(press.current.timer)
+      press.current = null
+    }
+  }, [story.id])
   // Fetch the next story's picture while this one plays, so it is in when its turn comes.
   useEffect(() => {
     if (nextImageSrc) new Image().src = nextImageSrc
@@ -177,7 +187,7 @@ function StoryPanel({
   }
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if ((event.target as Element).closest('a, button')) return
+    if (!event.isPrimary || press.current || (event.target as Element).closest('a, button')) return
     const timer = window.setTimeout(() => setHeld(true), HOLD_MS)
     press.current = { x: event.clientX, y: event.clientY, timer }
   }
@@ -226,7 +236,7 @@ function StoryPanel({
       dragElastic={{ top: 0, bottom: 0.6 }}
       onDragEnd={onDragEnd}
       onKeyDown={onKeyDown}
-      className="pointer-events-auto relative flex h-full w-full touch-none flex-col overflow-hidden bg-substrate text-substrate-ink outline-none select-none sm:aspect-[9/16] sm:h-[min(88svh,860px)] sm:w-auto sm:rounded-continuous-panel sm:shadow-[var(--shadow-5)]"
+      className="pointer-events-auto relative flex h-full w-full max-w-full touch-none flex-col overflow-hidden bg-substrate text-substrate-ink outline-none select-none sm:aspect-[9/16] sm:h-[min(88svh,860px)] sm:w-auto sm:rounded-continuous-panel sm:shadow-[var(--shadow-5)]"
     >
       <header className="relative z-10 px-3 pt-3 pb-2">
         <div className="flex gap-1" aria-hidden="true">
@@ -309,29 +319,27 @@ function StoryPanel({
                 />
                 <img
                   // A picture already in the cache may finish before React listens for `load`.
-                  ref={(img) => {
-                    if (img?.complete) setLoadedSrc(img.src)
-                  }}
+                  ref={picture}
                   src={content.image.src}
                   alt={content.image.alt}
                   draggable={false}
                   aria-busy={!ready}
                   // A picture that fails to load must not hold the story forever.
-                  onLoad={(event) => setLoadedSrc(event.currentTarget.src)}
-                  onError={(event) => setLoadedSrc(event.currentTarget.src)}
+                  onLoad={(event) => imageReady(event.currentTarget)}
+                  onError={(event) => imageReady(event.currentTarget)}
                   className={cn(
                     'absolute inset-0 size-full object-contain transition-opacity duration-300',
                     ready ? 'opacity-100' : 'opacity-0'
                   )}
                 />
-                <div className="absolute inset-x-0 bottom-0 bg-substrate/70 px-5 py-4 backdrop-blur-md">
+                <div className="absolute inset-x-0 bottom-0 max-h-[55%] overflow-y-auto bg-substrate/70 px-5 py-4 wrap-anywhere backdrop-blur-md">
                   <p className="font-medium text-pretty text-substrate-hi">{story.text}</p>
                   {content.html && <StoryBody html={content.html} className="mt-1.5 text-sm" />}
                 </div>
               </>
             ) : (
               <div className="flex h-full flex-col justify-center gap-5 overflow-y-auto px-7 py-10">
-                <p className="display-face text-[2.5rem] text-balance text-substrate-hi">
+                <p className="display-face text-[clamp(1.5rem,6vw,2.5rem)] text-balance wrap-anywhere text-substrate-hi">
                   {story.text}
                 </p>
                 {content.html && <StoryBody html={content.html} className="text-[15px]" />}

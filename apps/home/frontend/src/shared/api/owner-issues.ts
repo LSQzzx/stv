@@ -3,21 +3,29 @@ import {
   listHomepageIssues
 } from '@backend/infrastructure/github/github-moment-repository'
 import { site } from '@/shared/config'
+import { isStale } from './freshness'
 
-let current: Promise<HomepageIssues> | null = null
+let request: Promise<HomepageIssues> | undefined
+let loadedAt: number | undefined
 
 /**
- * Reads the owner's open issues once per page load and shares the promise
- * between moments (`note`, `story`) and the playlist (`music`). Pass `force`
- * to fetch again (for refreshing signed GitHub image URLs in stories).
+ * The avatar and playlist share a request across islands and navigations. A
+ * request in flight has no timestamp yet. Retry failed reads, and refresh
+ * resolved ones before GitHub's signed story image links expire.
  */
-export function loadOwnerIssues(force = false): Promise<HomepageIssues> {
-  if (!current || force) {
-    const request = listHomepageIssues(site.moments)
-    current = request.catch((error: unknown) => {
-      if (current === request) current = null
-      throw error
-    })
+export function loadOwnerIssues(): Promise<HomepageIssues> {
+  if (!request || (loadedAt !== undefined && isStale(loadedAt, Date.now()))) {
+    loadedAt = undefined
+    request = listHomepageIssues(site.moments).then(
+      (issues) => {
+        loadedAt = Date.now()
+        return issues
+      },
+      (error: unknown) => {
+        request = undefined
+        throw error
+      }
+    )
   }
-  return current
+  return request
 }

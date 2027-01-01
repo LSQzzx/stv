@@ -12,7 +12,7 @@ import {
   isLocale,
   localeFromTag,
   pick,
-  resolveLocaleRedirect,
+  postContentPath,
   resolvePreferredLocale,
   siteLocaleOfPath,
   stripBlogLocale,
@@ -96,103 +96,9 @@ describe('@stv/i18n', () => {
     expect(resolvePreferredLocale(['ko-KR'])).toBeNull();
   });
 
-  it('resolves redirects across homepage, blog, and partial talk editions', () => {
+  it('links to the language of the published body and preserves slug case', () => {
     expect(LOCALE_STORAGE_KEY).toBe('locale');
-
-    const homeAlternates = [
-      { hreflang: 'en', href: 'https://stv.pm/' },
-      { hreflang: 'ja', href: 'https://stv.pm/ja/' },
-      { hreflang: 'zh-CN', href: 'https://stv.pm/zh/' },
-      { hreflang: 'x-default', href: 'https://stv.pm/' },
-    ];
-
-    expect(
-      resolveLocaleRedirect({
-        currentLang: 'en',
-        currentPathname: '/',
-        baseHref: 'http://localhost:4321/',
-        alternates: homeAlternates,
-        browserLanguages: ['zh-CN', 'en-US'],
-        storedLocale: null,
-      }),
-    ).toBe('/zh/');
-
-    expect(
-      resolveLocaleRedirect({
-        currentLang: 'en',
-        currentPathname: '/',
-        baseHref: 'https://stv.pm/',
-        alternates: homeAlternates,
-        browserLanguages: ['zh-CN'],
-        storedLocale: 'en',
-      }),
-    ).toBeNull();
-
-    expect(
-      resolveLocaleRedirect({
-        currentLang: 'zh-CN',
-        currentPathname: '/zh',
-        baseHref: 'https://stv.pm/zh',
-        alternates: homeAlternates,
-        browserLanguages: ['zh-CN'],
-        storedLocale: null,
-      }),
-    ).toBeNull();
-
-    const blogAlternates = [
-      { hreflang: 'en', href: 'https://stv.pm/blog/en/posts/hello/' },
-      { hreflang: 'ja', href: 'https://stv.pm/blog/ja/posts/hello/' },
-      { hreflang: 'zh-CN', href: 'https://stv.pm/blog/posts/hello/' },
-      { hreflang: 'x-default', href: 'https://stv.pm/blog/posts/hello/' },
-    ];
-
-    expect(
-      resolveLocaleRedirect({
-        currentLang: 'zh-CN',
-        currentPathname: '/blog/posts/hello/',
-        baseHref: 'https://stv.pm/blog/posts/hello/',
-        alternates: blogAlternates,
-        browserLanguages: ['en-GB', 'zh-CN'],
-        storedLocale: null,
-      }),
-    ).toBe('/blog/en/posts/hello/');
-
-    const talkAlternates = [
-      { hreflang: 'zh-CN', href: './' },
-      { hreflang: 'en', href: 'en/' },
-    ];
-
-    expect(
-      resolveLocaleRedirect({
-        currentLang: 'zh-CN',
-        currentPathname: '/talks/demo/',
-        baseHref: 'https://stv.pm/talks/demo/',
-        alternates: talkAlternates,
-        browserLanguages: ['en-US'],
-        storedLocale: null,
-      }),
-    ).toBe('/talks/demo/en/');
-
-    expect(
-      resolveLocaleRedirect({
-        currentLang: 'zh-CN',
-        currentPathname: '/talks/demo/',
-        baseHref: 'https://stv.pm/talks/demo/',
-        alternates: talkAlternates,
-        browserLanguages: ['ja-JP'],
-        storedLocale: null,
-      }),
-    ).toBeNull();
-
-    expect(
-      resolveLocaleRedirect({
-        currentLang: 'en',
-        currentPathname: '/404',
-        baseHref: 'https://stv.pm/404',
-        alternates: [],
-        browserLanguages: ['zh-CN'],
-        storedLocale: null,
-      }),
-    ).toBeNull();
+    expect(postContentPath('LLM-on-phone', 'zh')).toBe('/blog/posts/LLM-on-phone/');
+    expect(postContentPath('hello', 'ja')).toBe('/blog/ja/posts/hello/');
   });
 });

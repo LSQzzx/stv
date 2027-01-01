@@ -8,6 +8,12 @@ import { localeParams, type Locale } from '@shared/i18n';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
+  const published = new Set(posts.map(({ id }) => id));
+  for (const { id, data } of posts) {
+    for (const related of data.related) {
+      if (id === related || !published.has(related)) throw new Error(`Invalid related post: ${id} → ${related}`);
+    }
+  }
   return localeParams().flatMap(({ params, props }) =>
     posts.map((post) => ({ params: { ...params, slug: post.id }, props: { ...props, post, posts } })),
   );
@@ -22,8 +28,7 @@ const { locale, post, posts } = Astro.props as { locale: Locale; post: Post; pos
   title={post.data.title[locale]}
   description={post.data.summary[locale]}
   ogImage={ogImagePath.post(locale, post.id)}
-  type="article"
-  published={post.data.date}
+  post={post}
 >
   <PostPage locale={locale} post={post} posts={posts} />
 </Document>

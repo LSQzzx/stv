@@ -12,6 +12,7 @@ tags: [Card]
 topics: [finance]
 cover: ./cover.jpg
 lang: zh
+related: [hsbc-bochk]
 detailsAltered: true
 aiAssisted: true
 notion: 1343fe3de6dc809d8dffe7aaf4db4fe0
@@ -43,7 +44,7 @@ notion: 1343fe3de6dc809d8dffe7aaf4db4fe0
 
 我是第一批申请的，可能用了比较久的时间，两个星期后才收到
 
-![卡面](https://s2.loli.net/2023/07/01/JKRxW52o1ZkYyN7.jpg)
+![卡面](./citic-card.avif)
 
 # 开通
 
@@ -63,13 +64,13 @@ notion: 1343fe3de6dc809d8dffe7aaf4db4fe0
 
 实测可以绑定Paypal（本人美区），也通过了付款测试（给wikipedia捐1USD）
 
-![paypal](https://s2.loli.net/2023/07/01/tco9Fezudaqw18r.jpg)
+![paypal](./paypal.avif)
 
 ## Google Pay
 
 实测可以直接绑定Play Store并付款（本人台区）
 
-![Google Pay](https://s2.loli.net/2023/07/01/op4mjbD1acX6UF8.jpg)
+![Google Pay](./google-pay.webp)
 
 ## 其他
 

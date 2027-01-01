@@ -14,10 +14,10 @@ export function Talks({ talks, locale }: { talks: Talk[]; locale: Locale }) {
             <a
               href={talk.href}
               hrefLang={LOCALE_META[talk.lang].htmlLang}
-              className="list-row flex items-baseline justify-between gap-6"
+              className="list-row flex flex-col gap-1 min-[26rem]:flex-row min-[26rem]:items-baseline min-[26rem]:justify-between min-[26rem]:gap-6"
             >
               <span className="min-w-0">
-                <span className="line-clamp-2 sm:line-clamp-1">{talk.title[locale]}</span>
+                <span className="line-clamp-2 wrap-anywhere">{talk.title[locale]}</span>
                 <span className="block text-sm text-muted-foreground">{talk.event}</span>
               </span>
               <time

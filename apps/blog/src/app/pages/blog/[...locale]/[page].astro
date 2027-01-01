@@ -1,23 +1,38 @@
 ---
+import { render } from 'astro:content';
 import Document from '@app/layouts/Document.astro';
 import { firstYear } from '@app/lib';
 import { ogImagePath } from '@app/og';
 import { InfoPage as InfoPageView } from '@pages/info';
-import { getInfoPages, type InfoPage } from '@entities/info-page';
-import { localeParams, type Locale } from '@shared/i18n';
+import { getInfoPages } from '@entities/info-page';
+import { localeParams } from '@shared/i18n';
 
 export async function getStaticPaths() {
-  const pages = await getInfoPages();
-  return localeParams().flatMap(({ params, props }) =>
-    pages.map((page) => ({ params: { ...params, page: page.id }, props: { ...props, page } })),
-  );
+  const editions = await Promise.all(localeParams().map(async ({ params, props }) => {
+    const pages = await getInfoPages(props.locale);
+    const outlines = await Promise.all(pages.map(async (page) => [page.id, (await render(page)).headings] as const));
+    return { params, ...props, pages, outlines: new Map(outlines) };
+  }));
+  return editions.flatMap(({ params, locale, pages, outlines }) => pages.map((page) => {
+    // The three copies share a heading outline. Only carry the slugs that differ.
+    const headings = outlines.get(page.id)!;
+    const anchors = Object.fromEntries(editions.map((edition) => {
+      const translated = edition.outlines.get(page.id)!;
+      if (translated.length !== headings.length || headings.some((h, i) => h.depth !== translated[i].depth)) {
+        throw new Error(`Mismatched section outline for ${page.id} in ${edition.locale}`);
+      }
+      return [edition.locale, Object.fromEntries(headings.flatMap(({ slug }, i) =>
+        slug === translated[i].slug ? [] : [[slug, translated[i].slug]]))];
+    }));
+    return { params: { ...params, page: page.id }, props: { locale, page, anchors } };
+  }));
 }
 
-const { locale, page } = Astro.props as { locale: Locale; page: InfoPage };
+const { locale, page, anchors } = Astro.props;
 ---
 
 <Document locale={locale} since={await firstYear()} title={page.data.title[locale]} description={page.data.summary[locale]}
   ogImage={ogImagePath.page(locale, page.id)}
 >
-  <InfoPageView locale={locale} page={page} />
+  <InfoPageView locale={locale} page={page} anchors={anchors} />
 </Document>

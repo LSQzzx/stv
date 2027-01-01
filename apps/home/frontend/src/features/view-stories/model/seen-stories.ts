@@ -1,30 +1,36 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 
 const STORAGE_KEY = 'stories-seen'
 
 function read(): Set<number> {
-  const stored = localStorage.getItem(STORAGE_KEY)
-  return new Set(stored ? (JSON.parse(stored) as number[]) : [])
+  if (typeof window === 'undefined') return new Set()
+  try {
+    const stored: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]')
+    if (Array.isArray(stored)) return new Set(stored.filter(Number.isSafeInteger))
+  } catch (error) {
+    console.warn('Could not read watched stories.', error)
+  }
+  return new Set()
 }
 
-/**
- * Which stories this browser has watched, kept in localStorage by issue
- * number. Only ids of stories that are still live are kept.
- */
+/** The loaded avatar has no stories during hydration. Storage is optional for watching. */
 export function useSeenStories(liveIds: readonly number[]) {
-  const [seen, setSeen] = useState<ReadonlySet<number>>(() => new Set())
-  useEffect(() => setSeen(read()), [])
+  const [seen, setSeen] = useState<ReadonlySet<number>>(read)
+  const current = useRef(seen)
 
   const markSeen = useCallback(
     (id: number) => {
-      setSeen((previous) => {
-        if (previous.has(id)) return previous
-        const next = new Set([...previous, id].filter((value) => liveIds.includes(value)))
+      if (current.current.has(id)) return
+      const next = new Set(liveIds.filter((value) => value === id || current.current.has(value)))
+      current.current = next
+      setSeen(next)
+      try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify([...next]))
-        return next
-      })
+      } catch (error) {
+        console.warn('Could not save watched stories.', error)
+      }
     },
     [liveIds]
   )

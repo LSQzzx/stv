@@ -12,8 +12,7 @@ export const site = {
   /** Coffee chat booking (Feishu / Lark Scheduler): full page and inline embed. */
   coffeeChat: {
     href: 'https://astrafoundry.feishu.cn/scheduler/723c3c81f9126023',
-    embedUrl: 'https://astrafoundry.feishu.cn/scheduler/embed/723c3c81f9126023',
-    widgetScript: 'https://astrafoundry.feishu.cn/scheduler/embed/scheduler-widget.js'
+    embedUrl: 'https://astrafoundry.feishu.cn/scheduler/embed/723c3c81f9126023'
   },
   /**
    * The avatar's note and stories are moments: issues this account opens on

@@ -1,0 +1,19 @@
+---
+import type { Post } from '@entities/post';
+import { t, type Locale } from '@shared/i18n';
+import { IndexHeading, TopicBar } from '@widgets/topic-bar';
+import { PostGrid } from '@widgets/post-grid';
+
+interface Props {
+  locale: Locale;
+  posts: Post[];
+}
+
+const { locale, posts } = Astro.props;
+---
+
+<section class="post-index page-column">
+  <IndexHeading title={t(locale, 'nav.writing')} locale={locale} count={posts.length} />
+  <TopicBar posts={posts} locale={locale} />
+  <PostGrid posts={posts} locale={locale} />
+</section>

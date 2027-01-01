@@ -1,0 +1,263 @@
+---
+import { IconButton, fieldClasses, itemClasses } from '@astrafoundry/design/ui';
+import { Icon } from '@shared/ui';
+import { locales, t, type Locale } from '@shared/i18n';
+import { SEARCH_INDEX_PATH, type SearchKind } from '../model/types';
+
+interface Props {
+  locale: Locale;
+  notFound?: boolean;
+}
+
+const { locale, notFound = false } = Astro.props;
+const groupNames = (l: Locale): Record<SearchKind, string> => ({
+  post: t(l, 'nav.writing'), project: t(l, 'nav.projects'), talk: t(l, 'nav.talks'),
+  topic: t(l, 'nav.topics'), page: t(l, 'search.pages'),
+});
+const groups = Object.fromEntries((notFound ? locales : [locale]).map((l) => [l, groupNames(l)]));
+---
+
+<dialog class="search" data-search data-locale={locale} data-index={SEARCH_INDEX_PATH} data-groups={JSON.stringify(groups)} aria-label={t(locale, 'search.open')}>
+  <div class="panel" data-material="raised">
+    <div class="flex items-center gap-1">
+      <label class:list={[fieldClasses, 'field focus-within:border-muted-foreground']}>
+        <Icon name="Search" size={18} />
+        <input class="outline-none" type="search" placeholder={t(locale, 'search.placeholder')} aria-label={t(locale, 'search.open')}
+          autocomplete="off" spellcheck="false" enterkeyhint="go" role="combobox" aria-expanded="false"
+          aria-controls="search-results" aria-autocomplete="list" data-search-input />
+      </label>
+      <IconButton variant="ghost" label={t(locale, 'search.close')} data-search-close="">
+        <Icon name="X" size={17} />
+      </IconButton>
+    </div>
+    <ul class="results" id="search-results" role="listbox" data-search-results></ul>
+    <template data-search-row>
+      <li role="option">
+        <a tabindex="-1" class:list={[itemClasses, 'result']}>
+          <span class="title"></span>
+          <span class="meta"></span>
+        </a>
+      </li>
+    </template>
+    <div role="status">
+      <p hidden data-search-loading>{t(locale, 'search.loading')}</p>
+      <p hidden data-search-empty>{t(locale, 'search.empty')}</p>
+      <p hidden data-search-error>{t(locale, 'search.error')}</p>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  import { onPageLoad } from '@shared/lib';
+  import type { Locale } from '@shared/i18n';
+  import { prepareSearch, rank } from '../lib/rank';
+  import type { SearchKind } from '../model/types';
+
+  type Index = ReturnType<typeof prepareSearch>;
+  let pending: Promise<Index> | undefined;
+  function loadIndex(url: string): Promise<Index> {
+    return pending ??= fetch(url).then(async (response) => {
+      if (!response.ok) throw new Error(`Search index failed to load: ${response.status}`);
+      return prepareSearch(await response.json());
+    }).catch((error) => {
+      pending = undefined;
+      throw error;
+    });
+  }
+
+  onPageLoad(() => {
+    const dialog = document.querySelector<HTMLDialogElement>('[data-search]');
+    if (!dialog) return;
+    const input = dialog.querySelector<HTMLInputElement>('[data-search-input]')!;
+    const list = dialog.querySelector<HTMLUListElement>('[data-search-results]')!;
+    const template = dialog.querySelector<HTMLTemplateElement>('[data-search-row]')!;
+    const empty = dialog.querySelector<HTMLElement>('[data-search-empty]')!;
+    const loading = dialog.querySelector<HTMLElement>('[data-search-loading]')!;
+    const error = dialog.querySelector<HTMLElement>('[data-search-error]')!;
+    const groupNames: Record<Locale, Record<SearchKind, string>> = JSON.parse(dialog.dataset.groups!);
+    const controller = new AbortController();
+    const { signal } = controller;
+    let index: Index | undefined;
+    let options: HTMLElement[] = [];
+    let active = 0;
+
+    function select(i: number, reveal = true) {
+      options[active]?.setAttribute('aria-selected', 'false');
+      active = i;
+      const option = options[i];
+      if (!option) {
+        input.removeAttribute('aria-activedescendant');
+        return;
+      }
+      option.setAttribute('aria-selected', 'true');
+      input.setAttribute('aria-activedescendant', option.id);
+      if (reveal) option.scrollIntoView({ block: 'nearest' });
+    }
+
+    const update = () => {
+      if (!index) return;
+      const locale = dialog.dataset.locale as Locale;
+      const groups = groupNames[locale];
+      const rows = rank(index, input.value, locale);
+      const fragment = document.createDocumentFragment();
+      let previous: SearchKind | undefined;
+      options = rows.map(({ kind, title, url, meta, lang }, i) => {
+        if (kind !== previous) {
+          const heading = document.createElement('li');
+          heading.setAttribute('role', 'presentation');
+          heading.className = 'group-heading';
+          heading.textContent = groups[kind];
+          fragment.append(heading);
+          previous = kind;
+        }
+        const item = template.content.firstElementChild!.cloneNode(true) as HTMLElement;
+        item.id = `search-option-${i}`;
+        item.setAttribute('aria-selected', 'false');
+        const link = item.querySelector('a')!;
+        link.href = typeof url === 'string' ? url : url[locale];
+        if (lang) link.hreflang = lang;
+        link.querySelector('.title')!.textContent = title[locale];
+        if (meta) link.querySelector('.meta')!.textContent = meta[locale];
+        else link.querySelector('.meta')!.remove();
+        fragment.append(item);
+        return item;
+      });
+      list.replaceChildren(fragment);
+      list.scrollTop = 0;
+      empty.hidden = !!options.length;
+      input.setAttribute('aria-expanded', String(!!options.length));
+      select(0, false);
+    };
+
+    const open = async () => {
+      if (dialog.open) return;
+      dialog.showModal();
+      input.select();
+      if (index) return update();
+      if (!loading.hidden) return;
+      loading.hidden = false;
+      error.hidden = true;
+      try {
+        index = await loadIndex(dialog.dataset.index!);
+      } catch {
+        error.hidden = false;
+      } finally {
+        loading.hidden = true;
+      }
+      if (!signal.aborted && dialog.open) update();
+    };
+
+    document.addEventListener('keydown', (event) => {
+      if (event.defaultPrevented || event.isComposing || event.repeat) return;
+      const shortcut = event.key === 'k' && (event.metaKey || event.ctrlKey);
+      if (!shortcut && event.key !== '/') return;
+      if (!shortcut && (event.target as Element).closest('input, textarea, [contenteditable]')) return;
+      if (document.querySelector('dialog[open]')) return;
+      event.preventDefault();
+      open();
+    }, { signal });
+    for (const trigger of document.querySelectorAll('[data-search-open]')) trigger.addEventListener('click', open, { signal });
+    input.addEventListener('input', update, { signal });
+    input.addEventListener('keydown', (event) => {
+      const n = options.length;
+      if (!n || event.isComposing) return;
+      if (event.key === 'ArrowDown') select((active + 1) % n);
+      else if (event.key === 'ArrowUp') select((active + n - 1) % n);
+      else if (event.key === 'Enter') options[active].querySelector('a')!.click();
+      else return;
+      event.preventDefault();
+    }, { signal });
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog || (event.target as Element).closest('a, [data-search-close]')) dialog.close();
+    }, { signal });
+    return () => {
+      controller.abort();
+      if (dialog.open) dialog.close();
+    };
+  });
+</script>
+
+<style>
+  @reference "../../../app/styles/global.css";
+  .search {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: min(12dvh, 120px) var(--gutter) var(--gutter);
+    background: transparent;
+    color: var(--foreground);
+    border: 0;
+  }
+  .search::backdrop {
+    background: color-mix(in oklab, var(--scrim) 28%, transparent);
+  }
+  .panel {
+    max-width: 640px;
+    margin-inline: auto;
+    padding: var(--panel-inset);
+    @apply material-panel rounded-continuous-panel;
+  }
+  .field {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    height: 48px;
+    @apply rounded-continuous-panel-inner;
+  }
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    background: transparent;
+    font-size: 16px;
+  }
+  input::-webkit-search-cancel-button {
+    display: none;
+  }
+  .results {
+    max-height: min(65dvh, 480px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .results :global(.group-heading) {
+    padding: 14px 14px 4px;
+    color: var(--muted-foreground);
+    font-size: 13px;
+  }
+  .result {
+    display: grid;
+    gap: 2px;
+    min-height: 44px;
+    height: auto;
+    padding: 10px 14px;
+    cursor: pointer;
+    @apply rounded-continuous-panel-inner;
+  }
+  li[aria-selected='true'] a, .result:hover {
+    background: var(--flat-face);
+  }
+  .title {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+  .meta {
+    font-size: 13px;
+    color: var(--muted-foreground);
+  }
+  [role='status'] p {
+    padding: 24px 16px 18px;
+    text-align: center;
+    color: var(--muted-foreground);
+    font-size: 14px;
+  }
+</style>

@@ -4,7 +4,7 @@ This document defines how UI is written in this project. The goal is a consisten
 
 ## Language
 
-- Each site is published in several languages and keeps its copy in its own dictionaries: the blog in Chinese and English (`apps/blog/src/shared/i18n/dictionaries/`), the homepage in English, Japanese and Chinese (`apps/home/frontend/src/shared/i18n/{en,ja,zh}.ts`, checked by a test to have the same keys). Add a new key to every language of that site.
+- All three languages use the same keys in the site dictionaries (`apps/blog/src/shared/i18n/dictionaries/`) and in the homepage package (`apps/home/frontend/src/shared/i18n/{en,ja,zh}.ts`).
 - All code, comments, prop names, and CSS custom properties must be in English.
 
 ## No hardcoded strings
@@ -85,11 +85,13 @@ Do not introduce a second styling system just to apply a polish fix. Express the
 ## Blog chrome
 
 - **One raised layer.** The header is a single floating capsule (`capsule`, shared with the homepage; see [`design-system.md`](design-system.md)). Nothing inside it has a container of its own: links, the language link and the search button sit directly on the capsule, and the only shape within is the thumb under the current page. Do not nest a pill inside a pill.
-- **Language** is one link to the other language; the page already shows the current one. **Theme** lives in the footer.
-- **Topic bar** is a row of underline tabs on a hairline, not a pill, so it does not compete with the header capsule. It shows "All", the largest topics, and a "More" tab that opens the full list and takes the chosen topic's name when that topic is not in the bar.
+- **Search.** Show focus on the shared search field with its existing rounded edge. The input inside shares that indicator.
+- **Interface sounds.** `features/interface-sounds` binds AstraFoundry’s player once to the document root. The first interaction opens the audio context. Sounds are enabled without a stored preference.
+- **Navigation.** The signature returns to the localized homepage. Keep Writing, Projects, Talks and About in the main menu. Use a native popover at narrow widths. Put secondary links in the footer.
+- **Topic bar.** Underline the current topic. Keep the directory and archive visible when featured tabs collapse. Link to the full list at `#topics`.
 - **Corners.** Panels, cards, covers and popups use `rounded-continuous-*`; pills stay pills. Inner radius = outer radius − inset.
 - **Signature.** `Signature` in `shared/ui` draws the author's signature once (on load in the header, on first view in the footer) and rests on the result. Its paths are generated data in `signature.data.json`; do not edit them by hand.
-- **Comments.** `features/post-comments` embeds giscus, keyed by post id so both languages share a thread. Settings are in `shared/config/site.ts`. The giscus GitHub app must be installed on the repository.
+- **Comments.** `features/post-comments` embeds giscus, keyed by post id so all interfaces share a thread. Settings are in `shared/config/site.ts`. The giscus GitHub app must be installed on the repository.
   - giscus loads a theme stylesheet into its iframe, which cannot read the site's styles. `/blog/giscus/{light,dark}.css` (route `src/app/pages/blog/giscus/[scheme].css.ts`) is built from the feature's palette (`theme/{light,dark}.css`, Primer color variables), its component rules (`theme/components.css`, Sunbeam's cards, underline tabs and pills), and the fonts, font stacks and tokens the route passes in.
   - giscus's stock CSS sets margins and its own focus rings on the comment box's parts. `components.css` zeroes those margins. The comment box follows Sunbeam's `PromptInput`: its border darkens on focus, with no ring or shadow, and nothing inside it draws a focus indicator. Keyboard focus outlines elsewhere in the widget use `--ring`, like Sunbeam's buttons.
   - giscus fetches the theme and fonts cross-origin; `public/_headers` serves `/blog/giscus/*` and `/_astro/*` with `Access-Control-Allow-Origin`. Without it the widget silently falls back to its default look.
@@ -97,18 +99,18 @@ Do not introduce a second styling system just to apply a polish fix. Express the
   - Dev uses giscus's stock themes, since giscus cannot fetch from localhost.
 - **Article layout.** Figures, embeds and code reach `--breakout` past the text column. The contents sit beside the column only from the `toc` breakpoint (`--breakpoint-toc` in `tokens.css`), with a gap of `--breakout` + 32px; below it they are a floating pill. Use `@media (width >= theme(--breakpoint-toc))` in component styles, not `@variant`: Astro scopes a component's styles before Tailwind expands `@variant`, so rules inside it lose their scope.
 - **Class names.** Scoped class names must not reuse a Tailwind utility name (`ring`, `shadow`, `border`, `hidden`, …): Tailwind generates that utility and applies it on top of the scoped style.
-- **Back link.** A post starts with a back link (`features/go-back`). It points at the home page; a reader who came from a list within the site is taken back through history instead, so the list keeps its topic and scroll position.
+- **Back link.** Breadcrumbs lead to stable destinations. After in-site navigation from a list, Back also restores its scroll position. A cancelled request must leave that history entry alone.
 
 ## Language and theme menu
 
-Both sites fold language and theme into one menu behind a button in the header (`MenuPopover` in the blog's `shared/ui`, a native `popover` placed under its button, closed on outside click, Escape, navigation and resize). Inside it:
+The header uses one native popover for language and appearance. Escape, outside clicks, resize and navigation close it.
 
-- **Language** (`features/switch-locale`, `LocaleOptions`, `LocaleScript`): every language, each named in itself, the current one marked with a check. The caller passes the options, so the blog lists its editions and the homepage its three locales. With nothing stored under `locale`, first-time visitors on any multi-edition page (homepage, blog, talk remote, and standalone talk decks via `/talks/_shared/deck-console.js`) are redirected before paint based on `navigator.languages` and the page's `<link rel="alternate" hreflang>` links, preserving query and hash; picking a language in `LocaleOptions` or a deck's `DeckSettings` persists `locale` in `localStorage` so subsequent visits are never overridden.
+- **Language** links work without JavaScript. Keep the current language checked and each name in its own language. Respect direct URLs even when the saved preference or browser language differs.
 - **Dark mode** (`features/switch-theme`, `ThemeToggle`): one switch (`role="switch"`), on when the page is dark. It stores `light` or `dark` under `theme`; with nothing stored the page follows the system. The new theme opens as a circle from the switch. There is no "system" option and no theme control anywhere else.
 
 ## Homepage chrome
 
-- **Header and footer** are the blog's pieces, rendered by the Astro route around the island: the language and theme menu's button, and `SiteFooter`. The homepage has no bar for the button to float in, so it stands on the page without a capsule, a quiet icon on the column's right edge. Being static HTML, it would show before the island's intro has played, so it fades in just after it (`home-chrome`). The theme preference is shared with the blog. Switching language is a full page load: each locale is its own prerendered document.
+- **Header and footer** come from the same Astro document as the writing section. The homepage body and links are visible before hydration. See [homepage](../project/home.md).
 - **Hover** is the design system's (`list-row`, `pressable`, color on text links). No custom cursor, glow or magnetic effect.
 - **Avatar, note and stories.** See [the homepage](../project/home.md#notes-and-stories). The note bubble and ring are `shared/ui/avatar`; the story viewer sits on the always-dark `substrate` colors.
-- **Third-party embed.** The coffee-chat section renders Feishu's scheduler; it is the only third-party script and loads after hydration. It is light-only, so it sits on `bg-embed-surface`. Feishu's widget only fills its box and never reports its height, so the box is sized to the scheduler's own layout with a container query: 800px from 576px wide (two columns in a fixed card), 880px below (one column). Check those heights again if Feishu changes its layout.
+- **Third-party embed.** The coffee chat scheduler uses a lazy iframe with a direct link. Let its container control its height.

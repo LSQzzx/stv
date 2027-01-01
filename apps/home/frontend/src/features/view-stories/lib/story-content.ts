@@ -3,6 +3,7 @@ export interface StoryContent {
   image: { src: string; alt: string } | null
   /** Sanitized HTML from GitHub, without the image that became the picture. */
   html: string
+  textLength: number
 }
 
 /**
@@ -12,8 +13,9 @@ export interface StoryContent {
  */
 export function storyContent(html: string): StoryContent {
   const body = new DOMParser().parseFromString(html, 'text/html').body
+  const textLength = body.textContent?.trim().length ?? 0
   const img = body.querySelector('img')
-  if (!img) return { image: null, html: body.innerHTML.trim() }
+  if (!img) return { image: null, html: body.innerHTML.trim(), textLength }
 
   const image = { src: img.src, alt: img.alt }
   let removed: Element = img
@@ -25,11 +27,5 @@ export function storyContent(html: string): StoryContent {
     removed = parent
   }
   removed.remove()
-  return { image, html: body.innerHTML.trim() }
-}
-
-/** Plain-text length of a story, to give longer ones more time on screen. */
-export function storyTextLength(text: string, html: string): number {
-  const body = new DOMParser().parseFromString(html, 'text/html').body
-  return text.length + (body.textContent?.trim().length ?? 0)
+  return { image, html: body.innerHTML.trim(), textLength }
 }

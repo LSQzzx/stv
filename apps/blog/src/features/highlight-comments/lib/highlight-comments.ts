@@ -104,16 +104,20 @@ export function createHighlightComments(article: HTMLElement, root: HTMLElement,
     event.preventDefault();
     const session = readSession();
     const text = field.value.trim();
-    if (!current || !session || !text) return;
+    if (!current || !session || !text || submit.disabled) return;
+    const draft = current;
     submit.disabled = true;
     showError(undefined);
-    const result = await postNote({ postId, locale, anchor: current.anchor, text, session });
-    submit.disabled = false;
+    const result = await postNote({ postId, locale, anchor: draft.anchor, text, session })
+      .catch(() => ({ error: 'UPSTREAM_FAILED' as const }));
+    if (signal.aborted) return;
     if ('note' in result) {
-      close();
+      if (current === draft) close();
       view.add([result.note]);
       return;
     }
+    if (current !== draft) return;
+    submit.disabled = false;
     if (result.error === 'SESSION_INVALID') {
       forgetSession();
       showSignedIn();
@@ -136,10 +140,15 @@ export function createHighlightComments(article: HTMLElement, root: HTMLElement,
     if (!composer.hidden && !composer.contains(event.target as Node) && !field.value.trim()) close();
   }, { signal });
 
-  fetchNotes(postId).then((notes) => {
+  fetchNotes(postId, signal).catch((error) => {
+    // The reader can still recover a draft when the discussion service is offline.
+    if (!signal.aborted) console.warn('Could not load inline comments', error);
+    return [];
+  }).then((notes) => {
     if (signal.aborted) return;
     view.add(notes);
     // Back from signing in: the comment the reader was writing waits where they left it.
+    if (current) return;
     const draft = takeDraft(postId);
     const range = draft && rangeFromAnchor(article, draft.anchor);
     if (draft && range) {

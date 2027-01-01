@@ -48,7 +48,7 @@ Body headings start at `#`; the pipeline moves them one level down so the page t
 
 ## Images
 
-`![caption](./image.png)` on its own line becomes a figure; non-empty alt text is the caption. Click to zoom.
+`![caption](./image.png)` on its own line becomes a figure. Its caption is also the image description. To describe an illustration without inserting a visible caption, use `![](./image.png "Description")`. The build moves the title to the alt attribute and keeps existing highlight numbers stable. Keep sources next to the Markdown so Astro can produce responsive images. Click to zoom.
 
 A single figure stays in the text column and is capped at about half the screen's height, so portrait photos do not fill the page; zoom shows it full size.
 
@@ -177,4 +177,4 @@ The term gets a dotted underline. Resting on it, focusing it or tapping it opens
 
 ## Links between posts
 
-Write `/posts/<slug>`; the site links to `/blog/posts/<slug>/` in Chinese and `/blog/en/posts/<slug>/` in English.
+Write `/posts/<slug>/` to link to a Chinese original. The site resolves that shorthand to `/blog/posts/<slug>/` at build time in every interface. Use explicit localized URLs for true translations. Declare related posts by published slug in the optional `related` list in frontmatter.

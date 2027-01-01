@@ -1,6 +1,6 @@
 /**
  * Runs `init` on every page load, including client-router navigations. A
- * page without the client router (the homepage) never fires
+ * page without the client router (such as the deck console) never fires
  * `astro:page-load`, so there `init` runs once, as the module loads.
  */
 export function onPageLoad(init: () => void | (() => void)): void {

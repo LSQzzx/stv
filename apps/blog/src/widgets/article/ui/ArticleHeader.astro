@@ -1,9 +1,8 @@
 ---
+import { site } from '@shared/config';
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import { topicMessage, topicPath, type Topic } from '@entities/topic';
-import { BackLink } from '@features/go-back';
-import { SharePost } from '@features/share-post';
 import { formatDate, isoDate, localizePath, t, type Locale } from '@shared/i18n';
 
 interface Props {
@@ -26,22 +25,15 @@ const { locale, title, summary, post } = Astro.props;
 
 <header class="header">
   <div class="text">
-    {
-      post && (
-        <div class="bar">
-          <BackLink locale={locale} />
-          <SharePost locale={locale} postId={post.id} title={title} />
-        </div>
-      )
-    }
     <h1 class="title">{title}</h1>
     <p class="summary">{summary}</p>
     {
       post && (
         <div class="meta">
+          <a rel="author" href={localizePath(locale, '/about/')}>{site.author}</a>
           <time datetime={isoDate(post.date)} class="tabular">{formatDate(post.date, locale)}</time>
           <span class="tabular">{t(locale, 'post.readingTime', { n: post.minutes })}</span>
-          {post.bodyLocale !== locale && <span lang={post.bodyLocale}>{t(locale, 'post.bodyLanguage')}</span>}
+          {post.bodyLocale !== locale && <span>{t(locale, 'post.bodyLanguage')}</span>}
           <ul class="topics">
             {post.topics.map((topic) => (
               <li>
@@ -77,18 +69,10 @@ const { locale, title, summary, post } = Astro.props;
   }
   .text {
     max-width: var(--measure);
-    margin: clamp(32px, 6vw, 80px) auto 0;
-  }
-  .bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-  }
-  .bar + .title {
-    margin-top: 16px;
+    margin: 0 auto;
   }
   .title {
+    overflow-wrap: anywhere;
     font-family: var(--font-stack-display);
     font-size: clamp(34px, 5.2vw, 58px);
     font-weight: 400;

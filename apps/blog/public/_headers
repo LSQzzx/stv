@@ -3,3 +3,11 @@
   Access-Control-Allow-Origin: *
 /_astro/*
   Access-Control-Allow-Origin: *
+
+# Client data, not article pages. post-assets adds exact paths for embedded HTML.
+/blog/search-index.json
+  X-Robots-Tag: noindex
+/blog/posts/:slug/text.json
+  X-Robots-Tag: noindex
+/blog/og/quote-kit.json
+  X-Robots-Tag: noindex

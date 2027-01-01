@@ -12,7 +12,7 @@ lang: zh
 notion: 1333fe3de6dc80e3a8aecf3caebdbc14
 ---
 
-## 朋友们
+# 朋友们
 
 ::bookmark{href="https://with.fish/"}
 
@@ -78,7 +78,7 @@ notion: 1333fe3de6dc80e3a8aecf3caebdbc14
 
 ::bookmark{href="https://www.xaitx.com/"}
 
-## 推荐内容
+# 推荐内容
 
 ::bookmark{href="https://dify.ai"}
 

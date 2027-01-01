@@ -1,15 +1,13 @@
 ---
-import SiteShell from '@app/layouts/SiteShell.astro';
+import Document from '@app/layouts/Document.astro';
 import { firstYear } from '@app/lib';
 import { getPosts } from '@entities/post';
 import { getTalks } from '@entities/talk';
-import { LocaleOptions } from '@features/switch-locale';
-import { ThemeToggle } from '@features/switch-theme';
-import { SiteFooter } from '@widgets/site-footer';
-import { site, talkEditionPath } from '@shared/config';
-import { localizePath, t } from '@shared/i18n';
-import { MenuPopover } from '@shared/ui';
-import { DEFAULT_LOCALE, getCopy, Home, LOCALE_META, LOCALES, localePath, OWNER_AVATAR } from '@stv/home';
+import { talkEditionPath } from '@shared/config';
+import { DEFAULT_LOCALE, getCopy, Home, LOCALES, OWNER_AVATAR } from '@stv/home';
+import { HomeAvatar } from '@stv/home/avatar';
+import { HomeMusicPlayer } from '@stv/home/player';
+import { PhotoWall } from '@stv/home/gallery';
 import photos from '@stv/home/photos.json';
 
 const POST_LIMIT = 5;
@@ -23,78 +21,24 @@ export function getStaticPaths() {
 
 const { locale } = Astro.props;
 const copy = getCopy(locale);
-const meta = LOCALE_META[locale];
-const canonical = new URL(localePath(locale), site.url);
 const posts = (await getPosts()).slice(0, POST_LIMIT).map(({ id, data }) => ({
-  slug: id,
-  title: data.title,
-  publishedAt: data.date.toISOString(),
+  slug: id, title: data.title, lang: data.lang, publishedAt: data.date.toISOString(),
 }));
 const talks = (await getTalks()).map(({ id, data }) => {
   const lang = data.translations.includes(locale) ? locale : data.lang;
   return {
     href: talkEditionPath(id, lang, data.lang),
-    title: data.title,
-    event: data.event,
-    givenAt: data.date.toISOString(),
-    lang,
+    title: data.title, event: data.event, givenAt: data.date.toISOString(), lang,
   };
 });
-const ogImage = new URL('/opengraph-image.png', site.url);
-const languages = LOCALES.map((option) => ({
-  href: localePath(option),
-  lang: LOCALE_META[option].htmlLang,
-  name: LOCALE_META[option].name,
-  current: option === locale,
-}));
 ---
 
-<SiteShell lang={meta.htmlLang} surface="home">
-  <Fragment slot="head">
-    <title>{copy.meta.title}</title>
-    <meta name="description" content={copy.meta.description} />
-    <link rel="canonical" href={canonical} />
-    {LOCALES.map((option) => <link rel="alternate" hreflang={LOCALE_META[option].htmlLang} href={new URL(localePath(option), site.url)} />)}
-    <link rel="alternate" hreflang="x-default" href={site.url + '/'} />
-    <link rel="alternate" type="application/rss+xml" title={copy.writing.title} href={localizePath(locale, '/rss.xml')} />
-    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-    <link rel="preload" as="image" href={OWNER_AVATAR.src} imagesrcset={OWNER_AVATAR.srcSet} />
-    <meta property="og:type" content="profile" />
-    <meta property="og:title" content={copy.meta.title} />
-    <meta property="og:description" content={copy.meta.description} />
-    <meta property="og:url" content={canonical} />
-    <meta property="og:locale" content={meta.og} />
-    {LOCALES.filter((option) => option !== locale).map((option) => <meta property="og:locale:alternate" content={LOCALE_META[option].og} />)}
-    <meta property="og:image" content={ogImage} />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={copy.socialCard.alt} />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:creator" content={site.handle} />
-  </Fragment>
-  <a class="skip" href="#main">{t(locale, 'a11y.skip')}</a>
-  <!--
-    The blog's language and theme menu. The homepage has no bar to float, so
-    the button stands on the page without a capsule, and settles in after the
-    intro (home-chrome in @stv/home's styles).
-  -->
-  <header class="home-column home-chrome">
-    <div class="page-column flex h-16 items-center justify-end sm:h-20">
-      <div class="-mr-2">
-        <MenuPopover id="home-preferences" label={copy.preferences.open} icon="Settings2">
-          <LocaleOptions label={copy.preferences.language} options={languages} />
-          <hr />
-          <ThemeToggle label={copy.preferences.darkMode} />
-        </MenuPopover>
-      </div>
-    </div>
-  </header>
-  <div transition:name="page">
-    <Home client:load locale={locale} posts={posts} talks={talks} photos={photos} />
-  </div>
-  <!-- The blog's footer, set to the homepage's column (home-column in @stv/home's styles). -->
-  <div class="home-column">
-    <SiteFooter locale={locale} since={await firstYear()} />
-  </div>
-</SiteShell>
+<Document home locale={locale} since={await firstYear()} title={copy.meta.title}
+  description={copy.meta.description} ogImage="/opengraph-image.png" imageAlt={copy.socialCard.alt}>
+  <link slot="head" rel="preload" as="image" href={OWNER_AVATAR.src} imagesrcset={OWNER_AVATAR.srcSet} />
+  <Home locale={locale} posts={posts} talks={talks}>
+    <HomeAvatar slot="avatar" client:load locale={locale} />
+    <HomeMusicPlayer slot="music" client:idle locale={locale} />
+    <PhotoWall slot="gallery" client:visible={{ rootMargin: '400px' }} locale={locale} photos={photos} />
+  </Home>
+</Document>

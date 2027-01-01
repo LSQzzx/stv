@@ -1,13 +1,14 @@
 import { defineConfig } from 'astro/config';
 import { unified } from '@astrojs/markdown-remark';
-import sitemap from '@astrojs/sitemap';
+import { fileURLToPath } from 'node:url';
+import { siteMap } from './src/app/integrations/site-map';
 import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 import remarkDirective from 'remark-directive';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 
-import { site, talkToolPaths, talksBasePath } from './src/shared/config/site';
+import { site } from './src/shared/config/site';
 import { remarkBlogDirectives } from './src/app/markdown/remark-blog-directives';
 import { remarkHtmlEmbed } from './src/app/markdown/remark-html-embed';
 import { rehypeFigures } from './src/app/markdown/rehype-figures';
@@ -26,8 +27,7 @@ export default defineConfig({
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   integrations: [
     react(),
-    // The deck console and the remote are tools, not pages to find.
-    sitemap({ filter: (page) => ![talkToolPaths.console, talkToolPaths.remote].some((tool) => page.includes(`${talksBasePath}/${tool}/`)) }),
+    siteMap(fileURLToPath(new URL('../../content/', import.meta.url))),
     postAssets(),
     talkDecks(),
     devStudio(),

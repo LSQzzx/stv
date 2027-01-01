@@ -31,9 +31,9 @@ notion: 1343fe3de6dc80db918ac0f4582b752f
 
 在伦敦市区，火车与地铁共用线路，可以凭oyster进站上下车，速度也与地铁速度一致，离开共用线路之后恢复至正常速度（貌似国内浙江一些城市已经开始有类似的铁路服务了）
 
-![伦敦地区的铁路交通网](https://cdn.statically.io/gh/stvlynn/cloudimg@master/blog/2308/image.3hty9c5q5u80.jpg)
+![伦敦地区的铁路交通网](./london-rail-network.webp)
 
-![伦敦地铁线路图](https://cdn.statically.io/gh/stvlynn/cloudimg@master/blog/2308/image.42g68m3ka1g0.jpg)
+![伦敦地铁线路图](./tube-map.webp)
 
 光伦敦地铁本身而言，共用线路的情况很常见，比如市中心的Distric Line/Circus Line/Piccadilly Line共用一段线路，在国内习惯了国内的地铁之后初到伦敦可能会有些不适应
 
@@ -43,27 +43,27 @@ notion: 1343fe3de6dc80db918ac0f4582b752f
 
 伦敦的公共交通系统的LOGO统一为一个红色圆圈+蓝色横条，上面写交通方式（比如buses, underground）：
 
-![Embarkment Station](https://cdn.statically.io/gh/stvlynn/cloudimg@master/blog/2308/image.4dvr3p04ci00.jpg)
+![Embarkment Station](./embankment-station.webp)
 
-![Bus Stop](https://cdn.statically.io/gh/stvlynn/cloudimg@master/blog/2308/image.6x19ghejy9c0.jpg)
+![Bus Stop](./bus-stop.avif)
 
 地铁的站台名也是红色圆圈+蓝色横条的风格：
 
-![Tower Hill](https://cdn.statically.io/gh/stvlynn/cloudimg@master/blog/2308/image.4uc0hxj5ev40.jpg)
+![Tower Hill](./tower-hill.webp)
 
-![Hounslow Central](https://cdn.statically.io/gh/stvlynn/cloudimg@master/blog/2308/image.1j3yue0dwruo.jpg)
+![Hounslow Central](./hounslow-central.avif)
 
-![Heathrow Terminal 4](https://cdn.statically.io/gh/stvlynn/cloudimg@master/blog/2308/image.7cfilieva9o0.jpg)
+![Heathrow Terminal 4](./heathrow-terminal-4.avif)
 
 单个地铁线路为线路名称+线路标志色
 
-![Elizabeth Line](https://cdn.statically.io/gh/stvlynn/cloudimg@master/blog/2308/image.75xyk4ufjkk0.jpg)
+![Elizabeth Line](./elizabeth-line.webp)
 
 <s>没拍到清晰的，网上找一张代替一下</s>
 
 伦敦交通LOGO发展史（摄于伦敦交通博物馆）
 
-![伦敦交通LOGO](https://cdn.statically.io/gh/stvlynn/cloudimg@master/blog/2308/image.2ip6j8sf4bs0.png)
+![伦敦交通LOGO](./london-transport-logo.webp)
 
 ## Oyster
 
@@ -73,7 +73,7 @@ notion: 1343fe3de6dc80db918ac0f4582b752f
 
 卡面右下方不仅有TFLTransportForLondon的LOGO，也有火车的LOGO
 
-![Oyster](https://cdn.statically.io/gh/stvlynn/cloudimg@master/blog/2308/image.308c369m74e0.jpg)
+![Oyster](./oyster-card.avif)
 
 ### 定价
 
@@ -87,7 +87,7 @@ notion: 1343fe3de6dc80db918ac0f4582b752f
 
 伦敦Piccadilly Line是伦敦地铁系统的第四条最早的线路。它于1906年开始运营，早于 Bakerloo Line 年开通1906年开通、Central Line 年开通1900年开通和 Northern Line 年开通1890年开通。
 
-![Piccadilly Line](https://cdn.statically.io/gh/stvlynn/cloudimg@master/blog/2308/image.nt8slq52lw0.png)
+![Piccadilly Line](./piccadilly-line.avif)
 
 车型比较老，多于上个世纪70年代制造，<s>感觉老到可以进博物馆</s>
 
@@ -101,13 +101,13 @@ Elizabeth Line是为了方便前往机场以及前往其他航站楼而建的线
 
 在航站楼之间乘坐是免费的，可以在入口拿到免费的车票，刷oyster也不会计费
 
-![单程票](https://cdn.statically.io/gh/stvlynn/cloudimg@master/blog/2308/image.1sr90kbtmrcw.jpg)
+![单程票](./single-ticket.webp)
 
 比较现代化，紫色的主题色很醒目
 
-![线路地图](https://cdn.statically.io/gh/stvlynn/cloudimg@master/blog/2308/image.29ma47cdtzvo.jpg)
+![线路地图](./route-map.webp)
 
-![车厢](https://cdn.statically.io/gh/stvlynn/cloudimg@master/blog/2308/image.tkiea868tjk.jpg)
+![车厢](./carriage.avif)
 
 而且全程有移动信号（毕竟在国际机场下面要是连信号都不好给外国人印象不好）
 
@@ -115,17 +115,17 @@ Elizabeth Line是为了方便前往机场以及前往其他航站楼而建的线
 
 郊区的站点多为地上，城区的站点多为地下
 
-![地上站台 Hounslow Central](https://cdn.statically.io/gh/stvlynn/cloudimg@master/blog/2308/image.1hl0wdedgigw.jpg)
+![地上站台 Hounslow Central](./hounslow-central-platform.avif)
 
 地下站台多为拱形：
 
-![Hyde Park](https://cdn.statically.io/gh/stvlynn/cloudimg@master/blog/2308/image.2gvwe8u4uag0.jpg)
+![Hyde Park](./hyde-park.avif)
 
 城区的一些老线路的站台相当深，可能和当时建的年代是二战期间有关，车站充当了防空洞的职能
 
 例如Covent Garden站的深度达到了15层楼，出口的指示牌写着非紧急情况不要使用楼梯：
 
-![Covent Garden](https://cdn.statically.io/gh/stvlynn/cloudimg@master/blog/2308/image.yg2lr5dcx0w.png)
+![Covent Garden](./covent-garden.avif)
 
 站台过深导致的一个问题是信号很差，可以说几乎没有信号，当地人也基本上不看手机，以看书为主
 
@@ -135,7 +135,7 @@ Elizabeth Line是为了方便前往机场以及前往其他航站楼而建的线
 
 买的从Cambridge坐到London的日票，价格为20镑多，相比较英国的物价而言这个价格不算贵，更何况一张日票可以享受一天内所有的伦敦交通换乘（公交和地铁）
 
-![火车票](https://cdn.statically.io/gh/stvlynn/cloudimg@master/blog/2308/image.7hr84wxn2k00.png)
+![火车票](./train-ticket.webp)
 
 ## 全靠自觉
 
@@ -145,7 +145,7 @@ Elizabeth Line是为了方便前往机场以及前往其他航站楼而建的线
 
 从Cambridge出发当天，因为早高峰车站内人数比较多，工作人员直接把闸机打开来放人进了，根本没有检票
 
-![站台闸机](https://cdn.statically.io/gh/stvlynn/cloudimg@master/blog/2308/image.14d1sryzetek.jpg)
+![站台闸机](./ticket-gates.avif)
 
 ## 线路体验
 
@@ -153,10 +153,10 @@ Elizabeth Line是为了方便前往机场以及前往其他航站楼而建的线
 
 和国内的火车相比，英国的火车可能更接近于城际大地铁，毕竟国土面积比较小也就没有必要修高铁线路
 
-![Cambridge Station前方](https://cdn.statically.io/gh/stvlynn/cloudimg@master/blog/2308/image.1r93ff7jnxa8.png)
+![Cambridge Station前方](./cambridge-station.avif)
 
-![车厢外部](https://cdn.statically.io/gh/stvlynn/cloudimg@master/blog/2308/image.4yv62mg16os0.jpg)
+![车厢外部](./train-exterior.webp)
 
-![车头部分](https://cdn.statically.io/gh/stvlynn/cloudimg@master/blog/2308/image.do514vyodsg.jpg)
+![车头部分](./locomotive.avif)
 
-![车厢内部](https://cdn.statically.io/gh/stvlynn/cloudimg@master/blog/2308/image.mhl5of6jsn4.jpg)
+![车厢内部](./train-interior.webp)

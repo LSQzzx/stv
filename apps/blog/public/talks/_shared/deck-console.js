@@ -42,62 +42,9 @@
 const OPTION_KEYS = ['notes', 'progress', 'clickToAdvance', 'reducedMotion', 'hideCursor'];
 const SETTINGS_KEY = 'talks:deck-console:settings';
 const KEEP_KEY = 'talks:deck-console:keep';
-const LOCALE_STORAGE_KEY = 'locale';
-const SUPPORTED_LOCALES = ['en', 'ja', 'zh'];
 const FRAME_ID = 'talks-deck-console';
 const CURSOR_IDLE_MS = 2000;
 const IDLE_ATTR = 'data-deck-idle';
-
-/**
- * Redirects first-time visitors to the edition matching their browser language
- * before deck scripts mount the guide or advance slides. Mirrors LocaleScript.
- */
-function redirectToPreferredLocale() {
-  if (new URLSearchParams(location.search).has('presenter')) return;
-  if (/bot|crawl|spider|slurp|lighthouse|google-inspectiontool/i.test(navigator.userAgent)) return;
-  let stored = null;
-  try {
-    stored = localStorage.getItem(LOCALE_STORAGE_KEY);
-  } catch {
-    return;
-  }
-  if (stored && SUPPORTED_LOCALES.includes(stored)) return;
-
-  const normalize = (tag) => {
-    const base = tag ? String(tag).trim().toLowerCase().split(/[-_]/)[0] : '';
-    return SUPPORTED_LOCALES.includes(base) ? base : null;
-  };
-
-  const targets = {};
-  for (const link of document.head.querySelectorAll('link[rel="alternate"][hreflang]')) {
-    const href = link.getAttribute('href');
-    const hreflang = link.getAttribute('hreflang');
-    if (!href || !hreflang || hreflang.toLowerCase() === 'x-default') continue;
-    const locale = normalize(hreflang);
-    if (!locale) continue;
-    try {
-      targets[locale] = new URL(href, location.href).pathname;
-    } catch {}
-  }
-  if (Object.keys(targets).length < 2) return;
-
-  const current = normalize(document.documentElement.lang);
-  const browser = navigator.languages?.length
-    ? navigator.languages
-    : navigator.language
-      ? [navigator.language]
-      : [];
-
-  for (const tag of browser) {
-    const preferred = normalize(tag);
-    if (!preferred || !targets[preferred]) continue;
-    if (preferred === current || targets[preferred] === location.pathname) return;
-    location.replace(targets[preferred] + location.search + location.hash);
-    return;
-  }
-}
-
-redirectToPreferredLocale();
 
 /** The frame's accessible name, per supported locale. */
 const STRINGS = {
@@ -123,6 +70,13 @@ export function mountDeckConsole(adapter) {
 
   if (!STRINGS[adapter.locale]) throw new TypeError(`mountDeckConsole: \`locale\` must be one of ${Object.keys(STRINGS).join(', ')}`);
   const { locale } = adapter;
+  // The current slide changes via replaceState. Resolve it at activation time.
+  for (const link of document.querySelectorAll('.deck-nav [data-edition]')) {
+    link.addEventListener('click', () => {
+      link.hash = location.hash;
+      link.search = location.search;
+    });
+  }
   const listeners = { slide: new Set(), view: new Set(), stills: new Set() };
   const stills = new Map();
   const emit = (type, value) => listeners[type].forEach((fn) => fn(value));
@@ -202,6 +156,12 @@ export function mountDeckConsole(adapter) {
     sheet.textContent = `#${FRAME_ID}[hidden]{display:none!important}`;
     document.head.append(sheet);
     document.body.append(frame);
+    // Thumbnail scenes can animate for seconds. A viewer who never opens
+    // the console has no need for them. The frame is created only once.
+    if (typeof adapter.still === 'function') {
+      const idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 100));
+      idle(() => drawStills().catch((error) => console.error('deck console: stills', error)));
+    }
     return frame;
   }
 
@@ -229,16 +189,12 @@ export function mountDeckConsole(adapter) {
 
   if (sessionStorage.getItem(KEEP_KEY) === '1') ensureFrame();
 
-  if (typeof adapter.still === 'function') {
-    const drawStills = async () => {
-      for (const [i, slide] of adapter.slides.entries()) {
-        const copy = await adapter.still(slide);
-        if (copy) stills.set(i, copy);
-      }
-      emit('stills', stills.size);
-    };
-    const idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 1000));
-    idle(() => drawStills().catch((error) => console.error('deck console: stills', error)));
+  async function drawStills() {
+    for (const [i, slide] of adapter.slides.entries()) {
+      const copy = await adapter.still(slide);
+      if (copy) stills.set(i, copy);
+    }
+    emit('stills', stills.size);
   }
 
   return { changed: () => emit('slide', adapter.index()) };

@@ -74,20 +74,62 @@ const { label, options } = Astro.props;
 </style>
 
 <script>
-  import { localeFromTag, saveLocalePreference } from '@shared/i18n';
+  import { localeFromTag, readLocalePreference, resolvePreferredLocale, saveLocalePreference, siteLocaleOfPath } from '@shared/i18n';
   import { onPageLoad } from '@shared/lib';
 
+  type Sections = Record<string, Record<string, string>>;
+
+  function translatedHash(hash: string, sections: Sections, lang: string) {
+    if (!hash) return '';
+    const locale = localeFromTag(lang);
+    if (!locale) return '';
+    try {
+      const id = decodeURIComponent(hash.slice(1));
+      const translated = sections[locale]?.[id];
+      return typeof translated === 'string' ? translated : document.getElementById(id) ? hash : '';
+    } catch {
+      return '';
+    }
+  }
+
+  let from: string | null = null;
+  document.addEventListener('astro:before-swap', (event) => {
+    from = event.from.pathname;
+  });
+
   onPageLoad(() => {
+    if (document.querySelector('[data-lost]')) return;
     const controller = new AbortController();
-    for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-locale-options] a[lang]')) {
-      link.addEventListener(
-        'click',
-        () => {
-          const locale = localeFromTag(link.lang);
-          if (locale) saveLocalePreference(locale);
-        },
-        { signal: controller.signal },
-      );
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-locale-options] a[lang]'));
+    const hint = document.querySelector<HTMLAnchorElement>('[data-language-hint]');
+    const preference = readLocalePreference() ?? (from ? siteLocaleOfPath(from) : null) ?? resolvePreferredLocale(navigator.languages);
+    const suggested = links.find((a) => localeFromTag(a.lang) === preference && !a.hasAttribute('aria-current'));
+    if (hint && suggested) {
+      hint.href = suggested.href;
+      hint.lang = suggested.lang;
+      hint.textContent = suggested.textContent;
+      hint.hidden = false;
+      links.push(hint);
+    }
+    const sections: Sections = JSON.parse(document.querySelector<HTMLElement>('[data-section-anchors]')?.dataset.sectionAnchors ?? '{}');
+    // Keep the query and shared passage on the same article, but never forward a sign-in token.
+    function carryLocation(link: HTMLAnchorElement) {
+      const url = new URL(link.href);
+      url.search = location.search;
+      if (url.searchParams.has('giscus')) url.searchParams.delete('giscus');
+      if (!hint && url.searchParams.has('hl')) url.searchParams.delete('hl');
+      url.hash = hint ? location.hash : translatedHash(location.hash, sections, link.lang);
+      link.href = url.href;
+    }
+    const refresh = () => links.forEach(carryLocation);
+    refresh();
+    window.addEventListener('hashchange', refresh, { signal: controller.signal });
+    for (const link of links) {
+      link.addEventListener('click', () => {
+        carryLocation(link);
+        const locale = localeFromTag(link.lang);
+        if (locale) saveLocalePreference(locale);
+      }, { signal: controller.signal });
     }
     return () => controller.abort();
   });

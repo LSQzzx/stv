@@ -66,9 +66,9 @@ Google Nexus 6P与Nexus 5X共同发布于2015年的Google Nexus 2015发布会上
 
 ## 背面部分
 
-![Nexus 6P](https://res.cloudinary.com/di99byu6w/image/upload/v1674543212/blog.bebebe.be/202301/LieAll_20230124_115755859-01_eg4bcw.jpg)
+![Nexus 6P](./nexus-6p.webp)
 
-![Nexus 6P 背面](https://res.cloudinary.com/di99byu6w/image/upload/v1674550582/blog.bebebe.be/202301/LieAll_20230124_165532568-01_vnmagp.jpg)
+![Nexus 6P 背面](./nexus-6p-rear.webp)
 
 使用长条黑色玻璃将镜头、闪光灯和红外激光模组覆盖住，将整个部分从机身的其他部分独立出来。后来的Pixel系列以及华为的P系列都有参考这种设计。
 
@@ -84,7 +84,7 @@ Google Nexus 6P与Nexus 5X共同发布于2015年的Google Nexus 2015发布会上
 
 ## 正面部分
 
-![Nexus 6P 正面](https://res.cloudinary.com/di99byu6w/image/upload/v1674551071/blog.bebebe.be/202301/IMG_20230124_120034-01_botrjj.jpg)
+![Nexus 6P 正面](./nexus-6p-front.avif)
 
 采用上下双扬声器设计，类似于Motorola和Nexus 6。扬声器是突起的长条，视觉上比较突兀，破坏了正面的一体性。但好处是带来了比较好的视听体验。这个设计在Pixel 2系列上也参考了。
 
@@ -104,7 +104,7 @@ Google Nexus 6P与Nexus 5X共同发布于2015年的Google Nexus 2015发布会上
 
 作为Google的亲儿子，Nexus系列预装了Android原生系统。而Nexus 6P的出厂系统是Android 6.0 Marshmallow，并有2年的官方update。其最后的系统版本是2017年的Android 8.1。
 
-![Android 8.1](https://res.cloudinary.com/di99byu6w/image/upload/v1674558069/blog.bebebe.be/202301/LieAll_20230124_121447508-01_bvo7jk.jpg)
+![Android 8.1](./android-8-1.webp)
 
 正因为其bootloader非常好解锁，Nexus 6P也非常适合体验刷机的乐趣，你甚至可以安装multirom来体验一机多系统。
 
@@ -112,11 +112,11 @@ Google Nexus 6P与Nexus 5X共同发布于2015年的Google Nexus 2015发布会上
 
 Google也正是在Nexus 6之后才开始在影像方面发力，后来才有了Google Camera的神级算法。
 
-![DXOmark](https://res.cloudinary.com/di99byu6w/image/upload/v1674558813/blog.bebebe.be/202301/tmp3B32_yncgmj.png)
+![DXOmark](./dxomark.webp)
 
 Nexus 6P虽然在当年的影像成绩并不耀眼，但也算是第一梯队的水平。
 
-![摄于2019年冬](https://res.cloudinary.com/di99byu6w/image/upload/v1662786407/album/IMG_20190209_145737_qkhno0.jpg)
+![摄于2019年冬](./winter-2019.avif)
 
 ## 屏幕
 

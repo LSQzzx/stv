@@ -4,9 +4,9 @@ title:
   en: About
   ja: "私について"
 summary:
-  zh: 关于我，以及留在这个角落里的一些文字。
-  en: A few words about me and the notes kept in this corner.
-  ja: "私自身について、そしてこの片隅に残したいくつかの言葉。"
+  zh: 在深圳做 AI 产品，写代码、办活动，也记录路上的人和事。
+  en: I build AI products in Shenzhen, bring developers together and write about work and travel.
+  ja: "深センで AI プロダクトをつくり、開発者をつなぎ、仕事や旅のことを書いています。"
 order: 1
 lang: zh
 notion: 1333fe3de6dc813f82d0c7266d0067c1

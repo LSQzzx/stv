@@ -33,35 +33,35 @@ notion: 1333fe3de6dc803e9822e3af66670872
 
 万万没想到送的数据线是6A的PD线，之前一直想要买6A的线结果小米商城只有5A的PD线卖
 
-![数据线](https://jsd.cdn.zzko.cn/gh/stvlynn/cloudimg@master/blog/2310/image.5a0440ddryg0.webp)
+![数据线](./cable.webp)
 
 # 外观
 
-![外观](https://jsd.cdn.zzko.cn/gh/stvlynn/cloudimg@master/blog/2310/image.7gyh33mh82w0.png)
+![外观](./power-bank.avif)
 
 酷态科10号的长度比一台 iPhone 13 mini 长一点点，腰围可以直接一手握住，属于是可以直接揣进口袋的便携充电宝
 
 相比于市场上常见的1万毫安时移动电源的小砖块式设计，酷态科10号的能量棒式设计是很独特的，弧度倒角的设计在握持上的体验很好，一手可以轻松握住
 
-![可以轻松握持的设计](https://jsd.cdn.zzko.cn/gh/stvlynn/cloudimg@master/blog/2310/image.1gqehzam1p34.webp)
+![可以轻松握持的设计](./grip.webp)
 
 背面是纹理亲肤材质，虽然好看很可惜的是纹理容易积灰，在拍摄本图的时候发现已经粘上桌子上的饼干屑了
 
-![背面纹理](https://jsd.cdn.zzko.cn/gh/stvlynn/cloudimg@master/blog/2310/image.4wmmiahteu00.webp)
+![背面纹理](./back-texture.avif)
 
 顶部是一个C口+A口的极简设计，对于大多数日常应急的场景来说都能覆盖到，并且C口能够达到120W的大功率输出
 
-![顶部接口](https://jsd.cdn.zzko.cn/gh/stvlynn/cloudimg@master/blog/2310/image.5tbd9mk8hio0.png)
+![顶部接口](./ports.avif)
 
 侧边是一些参数信息，相比于紫米200W移动电源做成和侧边一样的难以辨认的黑色字体，这款移动电源的铭牌信息就很好辨认
 
-![参数](https://jsd.cdn.zzko.cn/gh/stvlynn/cloudimg@master/blog/2310/image.g6x92l5aws0.png)
+![参数](./specifications.avif)
 
 # 功能
 
 ## 电表
 
-![电表](https://jsd.cdn.zzko.cn/gh/stvlynn/cloudimg@master/blog/2310/image.6zrbzieruoc0.webp)
+![电表](./power-meter.webp)
 
 正面的顶部是一块彩色液晶屏电表，也是这款产品的最吸引人的地方，这块电表可以完整地显示实时的输入输出功率，对于之前从未接触过电表之类的发烧级产品的我而言算是入门了
 
@@ -77,11 +77,11 @@ notion: 1333fe3de6dc803e9822e3af66670872
 
 实测使用闪极100W PD头充电可以达到88W左右的输入功率（也有可能是使用5A的线限制了发挥）
 
-![输入功率](https://jsd.cdn.zzko.cn/gh/stvlynn/cloudimg@master/blog/2310/20231211_235939.3qkci3tyi3o0.gif)
+::video{src="./charging-power.mp4" title="输入功率" width="480" height="640"}
 
 在输出方面，简单测试了三星S23和MacBook Air，但三星实测只能跑到12W左右，达不到宣传的35W
 
-![三星S23与MacBook Air](https://jsd.cdn.zzko.cn/gh/stvlynn/cloudimg@master/blog/2310/image.47b1mxmz9g20.png)
+![三星S23与MacBook Air](./galaxy-s23-macbook-air.webp)
 
 没错，这款充电宝是可以充笔记本的
 

@@ -9,6 +9,7 @@ import { ArticleBody, ArticleHeader } from '@widgets/article';
 interface Props {
   locale: Locale;
   page: InfoPage;
+  anchors: Record<string, Record<string, string>>;
 }
 
 const { locale, page } = Astro.props;
@@ -16,7 +17,7 @@ const { Content, remarkPluginFrontmatter } = await render(page);
 const terms = await getTerms(remarkPluginFrontmatter.terms);
 ---
 
-<article>
+<article data-section-anchors={JSON.stringify(Astro.props.anchors)}>
   <ArticleHeader locale={locale} title={page.data.title[locale]} summary={page.data.summary[locale]} />
   {page.data.music && <MusicPlayer locale={locale} track={page.data.music} />}
   <div class="layout">

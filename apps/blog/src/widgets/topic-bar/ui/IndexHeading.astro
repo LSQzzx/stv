@@ -1,0 +1,19 @@
+---
+import { defaultLocale, t, type Locale } from '@shared/i18n';
+
+interface Props {
+  title: string;
+  locale: Locale;
+  count: number;
+}
+
+const { title, locale, count } = Astro.props;
+---
+
+<header class="flex flex-wrap items-baseline gap-x-5 gap-y-2">
+  <h1 class="page-title min-w-0 [overflow-wrap:anywhere]">{title}</h1>
+  <p class="tabular text-sm text-muted-foreground">
+    {t(locale, count === 1 ? 'archive.single' : 'archive.count', { n: count })}
+    {locale !== defaultLocale && <> · {t(locale, 'post.bodyLanguage')}</>}
+  </p>
+</header>

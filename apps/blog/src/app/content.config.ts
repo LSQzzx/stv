@@ -40,6 +40,7 @@ const posts = defineCollection({
       lang: z.enum(locales),
       notion: z.string().optional(),
       draft: z.boolean().default(false),
+      related: z.array(z.string()).default([]),
       /** The body was polished with AI; the post then ends with a note saying so. */
       aiAssisted: z.boolean().default(false),
       /** Names, identifying details or circumstances were changed; the closing note says so. */
@@ -60,6 +61,12 @@ const pages = defineCollection({
   }),
 });
 
+// An info page has one set of metadata and a separate Markdown body per translation.
+const pageEditions = defineCollection({
+  loader: glob({ pattern: '{en,ja}/*.md', base: '../../content/pages' }),
+  schema: z.object({}),
+});
+
 /** Terms a post can explain with `:term[…]{#id}`, one file per term: `content/glossary/<id>.yaml`. */
 const glossary = defineCollection({
   loader: glob({ pattern: '*.yaml', base: '../../content/glossary' }),
@@ -73,7 +80,7 @@ const glossary = defineCollection({
 
 /**
  * Talks, one folder each: `content/talks/<slug>/talk.yaml` describes it, and
- * `slides/` holds the built deck, served verbatim at `/talks/<slug>/`.
+ * `slides/` holds the built deck, published at `/talks/<slug>/`.
  */
 const talks = defineCollection({
   loader: glob({
@@ -90,9 +97,10 @@ const talks = defineCollection({
     lang: z.enum(locales),
     /** Additional editions under slides/<locale>/. */
     translations: z.array(z.enum(locales)).default([]),
+    article: z.string().regex(/^[a-zA-Z0-9-]+$/).optional(),
     /** Short links for slide QR codes: `/talks/<slug>/<name>` redirects to the URL. */
     links: z.record(z.string().regex(talkLinkName), z.url({ protocol: /^https$/ })).default({}),
   }),
 });
 
-export const collections = { posts, pages, glossary, talks };
+export const collections = { posts, pages, pageEditions, glossary, talks };

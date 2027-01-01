@@ -1,12 +1,13 @@
 'use client'
 
-import { useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useMemo, useRef, useState } from 'react'
 import { AVATAR_SIZE, type Avatar } from '@/entities/profile'
 import { getCopy, type Locale } from '@/shared/i18n'
 import { NoteBubble, StoryAvatar, type StoryRing } from '@/shared/ui/avatar'
 import { useLiveMoments } from '../model/use-live-moments'
 import { useSeenStories } from '../model/seen-stories'
-import { StoryViewer } from './story-viewer'
+
+const StoryViewer = lazy(async () => ({ default: (await import('./story-viewer')).StoryViewer }))
 
 /**
  * The owner's avatar with what they have posted lately: the newest note in
@@ -32,7 +33,7 @@ export function MomentsAvatar({
   const [openId, setOpenId] = useState<number | null>(null)
   const openIndex = openId === null ? -1 : stories.findIndex(({ id }) => id === openId)
   const index = openIndex === -1 ? null : openIndex
-  const [origin, setOrigin] = useState({ x: 0, y: 0 })
+  const [origin, setOrigin] = useState<{ x: number; y: number } | null>(null)
   const frame = useRef<HTMLDivElement>(null)
 
   const ring: StoryRing =
@@ -40,11 +41,12 @@ export function MomentsAvatar({
 
   const open = () => {
     const rect = frame.current?.getBoundingClientRect()
-    if (rect) setOrigin({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 })
+    if (!rect) return
+    setOrigin({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 })
     const firstUnseen = stories.find(({ id }) => !seen.has(id)) ?? stories[0]
     setOpenId(firstUnseen?.id ?? null)
     // Opened long after the page loaded, the pictures' links have expired.
-    refreshIfStale()
+    void refreshIfStale()
   }
 
   return (
@@ -63,19 +65,23 @@ export function MomentsAvatar({
           key={moments.note.id}
           text={moments.note.text}
           label={copy.note}
-          className="bottom-[calc(100%-1.125rem)] left-[calc(100%-0.25rem)]"
+          className="bottom-[calc(100%-4rem)] left-[calc(100%-0.25rem)] sm:bottom-[calc(100%-2.25rem)]"
         />
       )}
-      <StoryViewer
-        stories={stories}
-        index={index}
-        onIndexChange={(next) => setOpenId(next === null ? null : (stories[next]?.id ?? null))}
-        onSeen={markSeen}
-        origin={origin}
-        avatar={avatar}
-        name={name}
-        locale={locale}
-      />
+      {origin && (
+        <Suspense fallback={null}>
+          <StoryViewer
+            stories={stories}
+            index={index}
+            onIndexChange={(next) => setOpenId(next === null ? null : (stories[next]?.id ?? null))}
+            onSeen={markSeen}
+            origin={origin}
+            avatar={avatar}
+            name={name}
+            locale={locale}
+          />
+        </Suspense>
+      )}
     </div>
   )
 }

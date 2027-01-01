@@ -1,3 +1,4 @@
+import { clsx } from 'clsx'
 import {
   siGithub,
   siTelegram,
@@ -7,7 +8,6 @@ import {
   type SimpleIcon
 } from 'simple-icons'
 import type { SocialId } from '@/shared/config'
-import { cn } from '@/shared/lib'
 
 const ICONS: Record<SocialId, SimpleIcon> = {
   x: siX,
@@ -23,7 +23,7 @@ export function SocialIcon({ id, className }: { id: SocialId; className?: string
       viewBox="0 0 24 24"
       aria-hidden="true"
       focusable="false"
-      className={cn('size-4 shrink-0 fill-current', className)}
+      className={clsx('size-4 shrink-0 fill-current', className)}
     >
       <path d={ICONS[id].path} />
     </svg>
@@ -37,7 +37,7 @@ export function YouTubeMusicIcon({ className }: { className?: string }) {
       viewBox="0 0 24 24"
       aria-hidden="true"
       focusable="false"
-      className={cn('size-3.5 shrink-0 fill-current', className)}
+      className={clsx('size-3.5 shrink-0 fill-current', className)}
     >
       <path d={siYoutubemusic.path} />
     </svg>

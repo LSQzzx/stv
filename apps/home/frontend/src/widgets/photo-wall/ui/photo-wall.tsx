@@ -10,8 +10,7 @@ import {
   ImageViewerContent,
   ImageViewerGallery,
   type ImageViewerImage,
-  ImageViewerThumbnail,
-  Reveal
+  ImageViewerThumbnail
 } from '@/shared/ui/motion'
 import { QuietLink, Section } from '@/shared/ui/section'
 
@@ -46,19 +45,19 @@ export function PhotoWall({ photos, locale }: { photos: Photo[]; locale: Locale 
     >
       <ImageViewer images={images} labels={labels}>
         <ImageViewerGallery className="columns-2 gap-3 sm:columns-3">
-          {images.map((image, index) => (
-            <Reveal key={image.id} delay={(index % 3) * 0.06} className="mb-3 break-inside-avoid">
+          {images.map((image) => (
+            <div key={image.id} className="mb-3 break-inside-avoid">
               <ImageViewerThumbnail
-                imageId={image.id}
+                image={image}
                 className="group block w-full rounded-xl"
-                imageClassName="transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
+                imageClassName="transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] motion-safe:group-hover:scale-[1.03]"
               >
                 <span
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 rounded-[inherit] shadow-[inset_0_0_0_1px_var(--border)]"
                 />
               </ImageViewerThumbnail>
-            </Reveal>
+            </div>
           ))}
         </ImageViewerGallery>
         <ImageViewerContent

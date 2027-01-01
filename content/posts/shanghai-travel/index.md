@@ -12,6 +12,7 @@ tags: [Travel]
 topics: [travel]
 cover: ./cover.jpg
 lang: zh
+related: [wuxi-suzhou]
 detailsAltered: true
 aiAssisted: true
 notion: 1343fe3de6dc804aa830f7ae2093f044
@@ -29,13 +30,13 @@ notion: 1343fe3de6dc804aa830f7ae2093f044
 
 上海站
 
-![出站](https://res.cloudinary.com/di99byu6w/image/upload/v1675405733/blog.bebebe.be/202302/shanghai/IMG_20230129_104203_cvsoow.jpg)
+![出站](./station-exit.avif)
 
 酒店是我选的，还不错，三天两晚一共花了500多，位置很好，离南京路步行街很近。缺点就是酒店隔音太差，早上七点钟就能被吵醒。
 
 下火车，出地铁站步行一小段距离就到酒店了，然后就先check in了。
 
-![酒店](https://res.cloudinary.com/di99byu6w/image/upload/v1675405734/blog.bebebe.be/202302/shanghai/IMG_20230129_112852_ncgzjs.jpg)
+![酒店](./hotel.avif)
 
 ## 外文书店
 
@@ -45,17 +46,17 @@ notion: 1343fe3de6dc804aa830f7ae2093f044
 
 一楼看到了阿西莫夫的书。主要是基地系列的书。
 
-![阿西莫夫的小说](https://res.cloudinary.com/di99byu6w/image/upload/v1675405736/blog.bebebe.be/202302/shanghai/IMG_20230129_124431_z6g1ls.jpg)
+![阿西莫夫的小说](./asimov-novels.avif)
 
 二楼的话是一些艺术类的书。看到了Star Trek: The Motion Picture的书。挺惊讶的。国内估计很少看到这些。
 
-![Star Trek](https://res.cloudinary.com/di99byu6w/image/upload/v1675405731/blog.bebebe.be/202302/shanghai/IMG_20230129_122642_z9anu9.jpg)
+![Star Trek](./star-trek.avif)
 
 四楼是一些二次元相关的...
 
-![四楼](https://res.cloudinary.com/di99byu6w/image/upload/v1675405731/blog.bebebe.be/202302/shanghai/IMG_20230129_120536_ruasfr.jpg)
+![四楼](./fourth-floor.avif)
 
-![甚至还看到了原神的漫画？？](https://res.cloudinary.com/di99byu6w/image/upload/v1675405731/blog.bebebe.be/202302/shanghai/IMG_20230129_121836_q2tfv3.jpg)
+![甚至还看到了原神的漫画？？](./genshin-manga.avif)
 
 ## Jump Cafe
 
@@ -65,19 +66,19 @@ notion: 1343fe3de6dc804aa830f7ae2093f044
 
 看到了炭治郎的拿铁，点了一杯。真的非常棒！不忍心喝。
 
-![炭治郎的拿铁](https://res.cloudinary.com/di99byu6w/image/upload/v1675405740/blog.bebebe.be/202302/shanghai/IMG_20230129_151133_qydqnz.jpg)
+![炭治郎的拿铁](./tanjiro-latte.avif)
 
 ## 外滩
 
 晚上逛了外滩。外滩夜景相当震撼。可以看到浦东沿着黄浦江一字排开的高楼大厦。
 
-![外滩夜景](https://res.cloudinary.com/di99byu6w/image/upload/v1675405738/blog.bebebe.be/202302/shanghai/LieAll_20230129_181819701_a3lmyv.jpg)
+![外滩夜景](./bund-at-night.avif)
 
 后来又去了南京路步行街。
 
-![Samsung](https://res.cloudinary.com/di99byu6w/image/upload/v1675406892/blog.bebebe.be/202302/shanghai/LieAll_20230129_185814825_qcegpw.jpg)
+![Samsung](./samsung.avif)
 
-![占了一栋楼的华为](https://res.cloudinary.com/di99byu6w/image/upload/v1675406891/blog.bebebe.be/202302/shanghai/LieAll_20230129_185537356_lizl97.jpg)
+![占了一栋楼的华为](./huawei.avif)
 
 # Day2
 
@@ -91,7 +92,7 @@ notion: 1343fe3de6dc804aa830f7ae2093f044
 
 其中一位被工作人员赶走了。
 
-![Tamashi Nations](https://res.cloudinary.com/di99byu6w/image/upload/v1675406892/blog.bebebe.be/202302/shanghai/IMG_20230130_095839_gkvyxg.jpg)
+![Tamashi Nations](./tamashii-nations.avif)
 
 到点进去之后一堆人就开始扫货...工作人员一直在维持秩序
 
@@ -99,29 +100,29 @@ notion: 1343fe3de6dc804aa830f7ae2093f044
 
 但后来才查到闲鱼上的售价是50左右...
 
-![Q版的栗花落](https://res.cloudinary.com/di99byu6w/image/upload/v1675407265/blog.bebebe.be/202302/shanghai/IMG_20230130_100350_hd74cy.jpg)
+![Q版的栗花落](./kanao.avif)
 
 二楼看到了一家卖车车的店，看到了头文字D里的AE86
 
-![AE86](https://res.cloudinary.com/di99byu6w/image/upload/v1675406898/blog.bebebe.be/202302/shanghai/IMG_20230130_102211_o9xmnk.jpg)
+![AE86](./ae86.avif)
 
 后来又消费了一个弥豆子的景品，￥99
 
 书桌喜提新摆件。
 
-![弥豆子](https://res.cloudinary.com/di99byu6w/image/upload/v1675406897/blog.bebebe.be/202302/shanghai/IMG_20230130_123715_dnm7jp.jpg)
+![弥豆子](./nezuko.avif)
 
 另外还有一些手办和商品...
 
-![阿晴！](https://res.cloudinary.com/di99byu6w/image/upload/v1675406892/blog.bebebe.be/202302/shanghai/IMG_20230130_104003_gkbgzn.jpg)
+![阿晴！](./keqing.avif)
 
-![芽衣！](https://res.cloudinary.com/di99byu6w/image/upload/v1675406889/blog.bebebe.be/202302/shanghai/IMG_20230130_104012_zztijh.jpg)
+![芽衣！](./mei.avif)
 
-![Q版的兄妹](https://res.cloudinary.com/di99byu6w/image/upload/v1675406892/blog.bebebe.be/202302/shanghai/IMG_20230130_104826_slxai3.jpg)
+![Q版的兄妹](./siblings.avif)
 
 回去之后才发现包里的iPad被人隔空投送了这张图片。
 
-![笑死](https://res.cloudinary.com/di99byu6w/image/upload/v1675407761/blog.bebebe.be/202302/shanghai/IMG_20230130_224414_705_ovv3vh.jpg)
+![笑死](./comic.webp)
 
 ## 雕塑
 
@@ -129,7 +130,7 @@ notion: 1343fe3de6dc804aa830f7ae2093f044
 
 其上是现代上海的建筑，其下是许多破败的建筑。我个人理解是上海的繁荣的表象只是其冰山一角而已，其本身其实并不是...不知道雕塑的本意是不是这样的
 
-![雕塑](https://res.cloudinary.com/di99byu6w/image/upload/v1675408165/blog.bebebe.be/202302/shanghai/LieAll_20230130_140954666_lhxunc.jpg)
+![雕塑](./sculpture.avif)
 
 ## JOJO展
 
@@ -137,13 +138,13 @@ notion: 1343fe3de6dc804aa830f7ae2093f044
 
 说实话没看过JOJO，因此也没怎么拍照。这里就放个入口处的照片吧。
 
-![入口处](https://res.cloudinary.com/di99byu6w/image/upload/v1675407764/blog.bebebe.be/202302/shanghai/IMG_20230130_142043_alst9n.jpg)
+![入口处](./entrance.avif)
 
 ## 南京路步行街
 
 晚上又去了南京路步行街。
 
-![M&M](https://res.cloudinary.com/di99byu6w/image/upload/v1675407764/blog.bebebe.be/202302/shanghai/IMG_20230130_172905_ebyqd2.jpg)
+![M&M](./m-and-ms.avif)
 
 看到了一整面墙论斤卖的M豆...
 
@@ -155,17 +156,17 @@ notion: 1343fe3de6dc804aa830f7ae2093f044
 
 第三天中午去了Animate Cafe,是和Spy Family联动的
 
-![菜单](https://res.cloudinary.com/di99byu6w/image/upload/v1675408530/blog.bebebe.be/202302/shanghai/IMG_20230131_110418_axqmoj.jpg)
+![菜单](./menu.avif)
 
-![拿铁](https://res.cloudinary.com/di99byu6w/image/upload/v1675408529/blog.bebebe.be/202302/shanghai/IMG_20230131_110613_ckw37u.jpg)
+![拿铁](./latte.avif)
 
-![橙汁](https://res.cloudinary.com/di99byu6w/image/upload/v1675408526/blog.bebebe.be/202302/shanghai/IMG_20230131_110443_fe2bru.jpg)
+![橙汁](./orange-juice.avif)
 
-![蛋包饭](https://res.cloudinary.com/di99byu6w/image/upload/v1675408528/blog.bebebe.be/202302/shanghai/IMG_20230131_111347_nep1ut.jpg)
+![蛋包饭](./omurice.avif)
 
-![咖喱饭](https://res.cloudinary.com/di99byu6w/image/upload/v1675408526/blog.bebebe.be/202302/shanghai/IMG_20230131_111643_ddpzf1.jpg)
+![咖喱饭](./curry-rice.avif)
 
-![巴菲](https://res.cloudinary.com/di99byu6w/image/upload/v1675408528/blog.bebebe.be/202302/shanghai/IMG_20230131_112735_jvcjno.jpg)
+![巴菲](./parfait.avif)
 
 消费挺高的,说实话也吃不饱,主要也是为了Spy Family以及拿一些周边
 
@@ -177,9 +178,9 @@ notion: 1343fe3de6dc804aa830f7ae2093f044
 
 看到了浩浩荡荡的上班族进出大楼,尽管当时已经过了上班高峰期
 
-![拼多多的广告](https://res.cloudinary.com/di99byu6w/image/upload/v1675408920/blog.bebebe.be/202302/shanghai/LieAll_20230201_102411795_hojrhw.jpg)
+![拼多多的广告](./pinduoduo.avif)
 
-![大楼底部](https://res.cloudinary.com/di99byu6w/image/upload/v1675408918/blog.bebebe.be/202302/shanghai/IMG_20230201_101513_xks3lu.jpg)
+![大楼底部](./building-entrance.avif)
 
 ## 一座核酸亭
 
@@ -195,15 +196,15 @@ notion: 1343fe3de6dc804aa830f7ae2093f044
 
 这张标题就叫:人间烟火气
 
-![人间烟火气](https://res.cloudinary.com/di99byu6w/image/upload/v1675409005/blog.bebebe.be/202302/shanghai/Picsart_23-02-03_13-57-10-672_krvkc4.jpg)
+![人间烟火气](./street-life.avif)
 
 ## 陆家嘴
 
 最后一站去了陆家嘴,整个上海市的CBD
 
-![Apple Store](https://res.cloudinary.com/di99byu6w/image/upload/v1675409371/blog.bebebe.be/202302/shanghai/IMG_20230201_130936_xnavct.jpg)
+![Apple Store](./apple-store.avif)
 
-![三座最高楼](https://res.cloudinary.com/di99byu6w/image/upload/v1675409371/blog.bebebe.be/202302/shanghai/IMG_20230201_133659_cdgiuc.jpg)
+![三座最高楼](./skyscrapers.avif)
 
 # 小结
 

@@ -7,7 +7,8 @@ import { THEME_STORAGE_KEY } from '../model/theme';
   (() => {
     const query = matchMedia('(prefers-color-scheme: dark)');
     const apply = (doc = document) => {
-      const stored = localStorage.getItem(key);
+      let stored;
+      try { stored = localStorage.getItem(key); } catch { /* Storage is optional. */ }
       const dark = stored === 'dark' || (stored !== 'light' && query.matches);
       doc.documentElement.classList.toggle('dark', dark);
     };

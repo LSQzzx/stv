@@ -1,0 +1,26 @@
+.deck-nav {
+  position: fixed;
+  z-index: 10;
+  inset-block-start: max(6px, env(safe-area-inset-top));
+  inset-inline: max(10px, env(safe-area-inset-left)) max(10px, env(safe-area-inset-right));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 1rem;
+  pointer-events: none;
+  font: 500 clamp(12px, 1.05vw, 16px)/1.3 system-ui, sans-serif;
+}
+.deck-nav a {
+  padding-block: 0.75em;
+  color: inherit;
+  pointer-events: auto;
+  text-underline-offset: 0.2em;
+}
+.deck-nav a:not(:hover) { text-decoration: none; }
+:fullscreen .deck-nav,
+.presenter-mode .deck-nav,
+[data-deck-idle] .deck-nav:not(:focus-within),
+body:has(#deck > section.active:not([inert], :first-of-type)) .deck-nav { display: none; }
+@media print {
+  .deck-nav { display: none; }
+}

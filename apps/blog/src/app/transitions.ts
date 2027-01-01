@@ -11,9 +11,10 @@
  */
 import { swapFunctions } from 'astro:transitions/client';
 import { blogBasePath, postsBasePath } from '@shared/config/site';
+import { prefersReducedMotion } from '@shared/lib/dom';
 import { stripLocale } from '@shared/i18n';
 
-const EAGER_DECODE_LIMIT = 8;
+const EAGER_DECODE_LIMIT = 2;
 const DECODE_BUDGET_MS = 120;
 const TRANSITIONS_KEY = '__stvTransitionsInit';
 const MUSIC_HOST_SELECTOR = '[data-astro-transition-persist="music-host"]';
@@ -128,6 +129,11 @@ export function initTransitions() {
     event.loader = async () => {
       await originalLoader();
       const next = event.newDocument;
+      if (!next || event.signal.aborted) return;
+      const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+      const animate = !prefersReducedMotion() && !!document.startViewTransition;
+      if (animate && !connection?.saveData) await predecodeEagerImages(next);
+      if (event.signal.aborted) return;
 
       clearDynamicNames(document);
       clearDynamicNames(next);
@@ -135,6 +141,7 @@ export function initTransitions() {
       document.documentElement.dataset.clientNavigated = '';
       next.documentElement.dataset.clientNavigated = '';
 
+      if (!animate) return;
       const topicSwitch = isPostIndex(event.from) && isPostIndex(event.to);
       const fromSlug = postSlugOf(event.from);
       const toSlug = postSlugOf(event.to);
@@ -163,8 +170,6 @@ export function initTransitions() {
           }
         }
       }
-
-      await predecodeEagerImages(next);
     };
   });
 

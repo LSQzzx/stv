@@ -21,7 +21,7 @@ export function Section({
   const headingId = `${id}-title`
   return (
     <section id={id} aria-labelledby={headingId} className={cn('scroll-mt-20', className)}>
-      <div className="mb-3 flex items-baseline justify-between gap-4">
+      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2 id={headingId} className="text-sm font-medium text-muted-foreground">
           {title}
         </h2>

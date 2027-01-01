@@ -1,86 +1,74 @@
 ---
-import { BrandIcon, Icon, Signature } from '@shared/ui';
-import { localizePath, t, type Locale } from '@shared/i18n';
+import { secondary, siteNavigation } from '@features/site-navigation';
+import { Signature } from '@shared/ui';
+import { t, type Locale } from '@shared/i18n';
 import { site } from '@shared/config';
 
 interface Props {
   locale: Locale;
   since: number;
+  notFound?: boolean;
 }
 
-const { locale, since } = Astro.props;
+const { locale, since, notFound = false } = Astro.props;
 const year = new Date().getFullYear();
-const links = [
-  { href: localizePath(locale, '/rss.xml'), icon: 'Rss', label: t(locale, 'footer.rss') },
-  { href: site.repository, icon: 'Code', label: t(locale, 'footer.source') },
-  { href: site.links.github, brand: 'github', label: 'GitHub' },
-  { href: site.links.x, brand: 'x', label: 'X' },
-] as const;
+const links = siteNavigation(locale);
 ---
 
-<!-- The page is signed at the bottom, the way a letter is. -->
 <footer class="footer page-column">
-  <div class="sign">
-    <Signature label={site.author} id="footer-signature" play="view" class="footer-signature" />
+  <div>
+    <a class="sign" href={links.home.href} aria-label={links.home.label} data-nav-link={notFound ? 'home' : undefined}>
+      <Signature label={site.author} id="footer-signature" play="view" class="footer-signature" />
+    </a>
     <p class="years tabular">{since}–{year}</p>
   </div>
-  <div class="controls">
+  <nav aria-label={t(locale, 'nav.footer')}>
     <ul class="links">
-      {
-        links.map((link) => (
-          <li>
-            <a href={link.href} aria-label={link.label} title={link.label}>
-              {'brand' in link ? <BrandIcon name={link.brand} size={15} /> : <Icon name={link.icon} size={16} />}
-            </a>
-          </li>
-        ))
-      }
+      {secondary.map((key) => (
+        <li>
+          <a href={links[key].href} data-nav-link={notFound ? key : undefined}>{links[key].label}</a>
+        </li>
+      ))}
     </ul>
-  </div>
+  </nav>
 </footer>
 
 <style>
-  @reference "../../../app/styles/global.css";
   .footer {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-end;
+    align-items: end;
     justify-content: space-between;
-    gap: 32px 24px;
-    margin-top: clamp(96px, 14vw, 176px);
+    gap: 20px 40px;
+    margin-top: clamp(72px, 10vw, 136px);
     padding-bottom: max(40px, env(safe-area-inset-bottom));
   }
   .sign {
-    display: grid;
-    gap: 6px;
+    display: block;
+    width: min(220px, 65vw);
   }
   .sign :global(.footer-signature) {
-    height: clamp(56px, 7vw, 76px);
-    /* The S begins with a swash that hangs left of the letters; align the letters to the column. */
-    margin-inline-start: -0.4%;
+    width: 100%;
+    height: auto;
   }
   .years {
+    margin-top: 12px;
     font-family: var(--font-stack-mono);
     font-size: 12px;
     color: var(--muted-foreground);
   }
-  .controls {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
   .links {
     display: flex;
-    gap: 4px;
+    flex-wrap: wrap;
+    gap: 0 clamp(16px, 2vw, 24px);
   }
   .links a {
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     color: var(--muted-foreground);
-    @apply material-face pressable;
+    font-size: 14px;
+    transition: color var(--duration-press) var(--ease-out);
   }
   .links a:hover {
     color: var(--foreground);

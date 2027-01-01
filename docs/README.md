@@ -1,10 +1,10 @@
 # Documentation
 
-This directory is the single source of truth for how both sites are built, organized, and evolved by agents.
+Documentation for the stv.pm site, its shared packages and its Workers.
 
 ## Domain map
 
-- [`project/`](project/README.md) — what the two sites are, how the repository is laid out, and each site's architecture (`blog.md`, `home.md`).
+- [`project/`](project/README.md) — the site architecture, homepage and writing section.
 - [`frontend/`](frontend/README.md) — Feature-Sliced Design (FSD) conventions, the shared design system, each app's structure, and the blog's markdown dialect.
 - [`backend/`](backend/README.md) — Domain-Driven Design (DDD) layered conventions, used by the homepage's backend (`apps/home/backend`).
 - [`operations/`](operations/README.md) — local development, CI, and deployment of both Workers.

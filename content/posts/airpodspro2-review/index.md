@@ -19,7 +19,7 @@ notion: 1333fe3de6dc805e9a7df6407b1f0d73
 
 Airpods Pro 2 大概算是我今年买的最后一个产品了，也是我馋了很久却一直没买的产品
 
-![Airpods Pro 2](https://cdn.statically.io/gh/stvlynn/cloudimg@master/blog/2310/image.59a4b5b7ew80.webp)
+![Airpods Pro 2](./airpods-pro-2.webp)
 
 在此之前，我的主力耳机是 Airpods Pro 一代，考虑到一代已经用了将近三年时间，也是时候换一个了
 
@@ -29,35 +29,35 @@ Airpods Pro 2 大概算是我今年买的最后一个产品了，也是我馋了
 
 # 开箱
 
-![包装](https://cdn.statically.io/gh/stvlynn/cloudimg@master/blog/2310/image.hch480qzjq8.webp)
+![包装](./packaging.webp)
 
 包装盒子与上一代相比没有什么大变化
 
 比较大的变化在于附赠的线材变成了编织线，官网上面单卖的价格为145元
 
-![编织线](https://cdn.statically.io/gh/stvlynn/cloudimg@master/blog/2310/image.38ztbnftb3c0.webp)
+![编织线](./woven-cable.webp)
 
 耳机本体的外观变化也不大，除了换成了USB-C的接口外也就多了几个开孔
 
-![新增的挂绳孔](https://cdn.statically.io/gh/stvlynn/cloudimg@master/blog/2310/image.2sgzrkk4yx20.webp)
+![新增的挂绳孔](./lanyard-loop.webp)
 
 # 新细节
 
 ## 扬声器
 
-![USB-C和扬声器开孔](https://cdn.statically.io/gh/stvlynn/cloudimg@master/blog/2310/image.7gofiyahpwo0.webp)
+![USB-C和扬声器开孔](./usb-c-speaker.webp)
 
 充电仓上新增了4个扬声器，最主要的用途是在Find My中可以打开声音方便寻找，声音很大
 
-![Find My](https://cdn.statically.io/gh/stvlynn/cloudimg@master/blog/2310/IMG_1037.gllevc296u0.webp)
+![Find My](./find-my.avif)
 
 在充电的时候也会有“叮”的提示音，不过不太清楚为什么苹果没有把这个提示音和iPhone和Mac上的充电提示音相统一
 
 ## 新的降噪模式
 
-![降噪模式](https://cdn.statically.io/gh/stvlynn/cloudimg@master/blog/2310/IMG_1035.16qbilf4jx1c.webp)
+![降噪模式](./noise-cancellation.avif)
 
-![降噪设置](https://cdn.statically.io/gh/stvlynn/cloudimg@master/blog/2310/IMG_1036.3kj4vvxmkpi0.webp)
+![降噪设置](./noise-settings.avif)
 
 用过Airpods Pro的大概都知道降噪效果非常好，当初第一次用Airpods Pro的时候一直担心走在路上听不到声音被车创了
 

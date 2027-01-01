@@ -3,7 +3,7 @@ import Document from '@app/layouts/Document.astro';
 import { firstYear } from '@app/lib';
 import { TopicPage } from '@pages/topic';
 import { getPosts, withTopic } from '@entities/post';
-import { topicMessage, topicSlugs, type Topic } from '@entities/topic';
+import { topicDescription, topicMessage, topicSlugs, type Topic } from '@entities/topic';
 import { localeParams, t, type Locale } from '@shared/i18n';
 
 export async function getStaticPaths() {
@@ -18,6 +18,6 @@ const { locale, topic } = Astro.props as { locale: Locale; topic: Topic };
 const posts = await getPosts();
 ---
 
-<Document locale={locale} since={await firstYear()} title={t(locale, topicMessage(topic))}>
+<Document locale={locale} since={await firstYear()} title={t(locale, topicMessage(topic))} description={topicDescription(locale, topic)}>
   <TopicPage locale={locale} posts={posts} topic={topic} />
 </Document>

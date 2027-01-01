@@ -1,2 +1,26 @@
 /opengraph-image /opengraph-image.png 301
 /opengraph-image/ /opengraph-image.png 301
+
+# Former standalone diagrams now live inside the article.
+/blog/posts/raft-untold-designs/agent-migration /blog/posts/raft-untold-designs/#fig-agent-migration 301
+/blog/posts/raft-untold-designs/agent-migration.html /blog/posts/raft-untold-designs/#fig-agent-migration 301
+/blog/posts/raft-untold-designs/credential-proxy /blog/posts/raft-untold-designs/#fig-credential-proxy 301
+/blog/posts/raft-untold-designs/credential-proxy.html /blog/posts/raft-untold-designs/#fig-credential-proxy 301
+/blog/posts/raft-untold-designs/driveby-mute /blog/posts/raft-untold-designs/#fig-driveby-mute 301
+/blog/posts/raft-untold-designs/driveby-mute.html /blog/posts/raft-untold-designs/#fig-driveby-mute 301
+/blog/posts/raft-untold-designs/five-layers /blog/posts/raft-untold-designs/#fig-five-layers 301
+/blog/posts/raft-untold-designs/five-layers.html /blog/posts/raft-untold-designs/#fig-five-layers 301
+/blog/posts/raft-untold-designs/freshness-check /blog/posts/raft-untold-designs/#fig-freshness-check 301
+/blog/posts/raft-untold-designs/freshness-check.html /blog/posts/raft-untold-designs/#fig-freshness-check 301
+/blog/posts/raft-untold-designs/gate /blog/posts/raft-untold-designs/#fig-safe-gap 301
+/blog/posts/raft-untold-designs/gate.html /blog/posts/raft-untold-designs/#fig-safe-gap 301
+/blog/posts/raft-untold-designs/mention-loop /blog/posts/raft-untold-designs/#fig-mention-loop 301
+/blog/posts/raft-untold-designs/mention-loop.html /blog/posts/raft-untold-designs/#fig-mention-loop 301
+/blog/posts/raft-untold-designs/merge-gate /blog/posts/raft-untold-designs/#fig-merge-gate 301
+/blog/posts/raft-untold-designs/merge-gate.html /blog/posts/raft-untold-designs/#fig-merge-gate 301
+/blog/posts/raft-untold-designs/notice-journey /blog/posts/raft-untold-designs/#fig-notice-window 301
+/blog/posts/raft-untold-designs/notice-journey.html /blog/posts/raft-untold-designs/#fig-notice-window 301
+/blog/posts/raft-untold-designs/runtime-recovery /blog/posts/raft-untold-designs/#fig-runtime-recovery 301
+/blog/posts/raft-untold-designs/runtime-recovery.html /blog/posts/raft-untold-designs/#fig-runtime-recovery 301
+/blog/posts/raft-untold-designs/trace-upload /blog/posts/raft-untold-designs/#fig-trace-upload 301
+/blog/posts/raft-untold-designs/trace-upload.html /blog/posts/raft-untold-designs/#fig-trace-upload 301
