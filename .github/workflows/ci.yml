@@ -43,3 +43,14 @@ jobs:
 
       - name: Verify the built routes
         run: pnpm test:build
+
+      - name: Check changed friend links reachability
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch origin "${{ github.base_ref }}" --depth=1
+          mapfile -t changed_friends < <(git diff --name-only --diff-filter=AM "origin/${{ github.base_ref }}...HEAD" -- 'content/friends/*.yaml')
+          if [ "${#changed_friends[@]}" -eq 0 ]; then
+            echo "No friend link files added or modified."
+            exit 0
+          fi
+          node apps/blog/scripts/check-friends.ts --pr "${changed_friends[@]}"

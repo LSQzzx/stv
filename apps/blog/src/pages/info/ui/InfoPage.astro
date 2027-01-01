@@ -1,10 +1,13 @@
 ---
 import { render } from 'astro:content';
+import { getFriends } from '@entities/friend';
 import { getTerms } from '@entities/glossary';
 import type { InfoPage } from '@entities/info-page';
 import type { Locale } from '@shared/i18n';
+import { FriendApplyCard } from '@features/apply-friend-link';
 import { MusicPlayer } from '@features/play-music';
 import { ArticleBody, ArticleHeader } from '@widgets/article';
+import { FriendsDirectory } from '@widgets/friends-directory';
 
 interface Props {
   locale: Locale;
@@ -15,16 +18,28 @@ interface Props {
 const { locale, page } = Astro.props;
 const { Content, remarkPluginFrontmatter } = await render(page);
 const terms = await getTerms(remarkPluginFrontmatter.terms);
+const isFriends = page.id === 'friends';
+const friends = isFriends ? await getFriends() : [];
 ---
 
 <article data-section-anchors={JSON.stringify(Astro.props.anchors)}>
   <ArticleHeader locale={locale} title={page.data.title[locale]} summary={page.data.summary[locale]} />
   {page.data.music && <MusicPlayer locale={locale} track={page.data.music} />}
-  <div class="layout">
+  <div class:list={['layout', isFriends && 'layout-friends']}>
     <ArticleBody locale={locale} bodyLocale={page.data.lang} terms={terms}>
       <Content />
     </ArticleBody>
   </div>
+  {
+    isFriends && (
+      <div class="friends-stage">
+        <FriendsDirectory locale={locale} friends={friends} />
+        <div class="friends-apply">
+          <FriendApplyCard locale={locale} />
+        </div>
+      </div>
+    )
+  }
 </article>
 
 <style>
@@ -34,5 +49,19 @@ const terms = await getTerms(remarkPluginFrontmatter.terms);
     justify-content: center;
     margin-top: clamp(40px, 6vw, 64px);
     padding-inline: var(--gutter);
+  }
+
+  .layout-friends {
+    margin-top: clamp(20px, 3vw, 28px);
+  }
+
+  .friends-stage {
+    max-width: 1040px;
+    margin: clamp(28px, 4vw, 40px) auto 0;
+    padding-inline: var(--gutter);
+  }
+
+  .friends-apply {
+    margin-top: clamp(44px, 6vw, 64px);
   }
 </style>

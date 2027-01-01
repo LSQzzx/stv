@@ -1,0 +1,42 @@
+name: Friends health check
+
+on:
+  schedule:
+    - cron: "23 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: friends-health
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      # Zero-dependency script using Node's native fetch and type stripping,
+      # so scheduled runs finish quickly without pnpm install.
+      - name: Check friend link reachability
+        run: node apps/blog/scripts/check-friends.ts --check --auto-hide
+
+      - name: Commit reachability updates
+        run: |
+          if [ -z "$(git status --porcelain content/friends)" ]; then
+            echo "No friend reachability changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/friends
+          git commit -m "chore(friends): update reachability status"
+          git push

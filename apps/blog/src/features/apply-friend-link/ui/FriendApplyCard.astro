@@ -1,0 +1,323 @@
+---
+import { site } from '@shared/config';
+import { t, type Locale } from '@shared/i18n';
+import { Icon } from '@shared/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const skillPath = '/skills/add-friend-link/SKILL.md';
+const friendsRepoUrl = `${site.repository}/tree/main/content/friends`;
+const copyLabel = t(locale, 'friends.apply.copyPrompt');
+const copiedLabel = t(locale, 'friends.apply.copied');
+const promptText = t(locale, 'friends.apply.prompt');
+---
+
+<section class="apply-card" data-material="raised" data-friend-apply aria-labelledby="friend-apply-title">
+  <div class="apply-head">
+    <h2 id="friend-apply-title" class="apply-title">
+      <Icon name="GitPullRequest" size={18} strokeWidth={2} class="apply-title-icon" />
+      <span>{t(locale, 'friends.apply.title')}</span>
+    </h2>
+    <p class="apply-summary">{t(locale, 'friends.apply.summary')}</p>
+  </div>
+
+  <div class="apply-actions">
+    <button
+      type="button"
+      class="apply-btn-primary"
+      data-apply-copy
+      data-label-copy={copyLabel}
+      data-label-copied={copiedLabel}
+      aria-label={copyLabel}
+    >
+      <span class="icon-swap" aria-hidden="true">
+        <span class="icon-layer icon-copy"><Icon name="Copy" size={15} strokeWidth={2} /></span>
+        <span class="icon-layer icon-check"><Icon name="Check" size={15} strokeWidth={2.25} /></span>
+      </span>
+      <span class="btn-label" data-apply-copy-label>{copyLabel}</span>
+    </button>
+
+    <a class="apply-btn-secondary" href={skillPath} target="_blank" rel="noopener">
+      <span>{t(locale, 'friends.apply.viewSkill')}</span>
+      <Icon name="ArrowUpRight" size={14} strokeWidth={1.75} class="ext-arrow" />
+    </a>
+
+    <a class="apply-btn-secondary" href={friendsRepoUrl} target="_blank" rel="noopener">
+      <span>{t(locale, 'friends.apply.openPr')}</span>
+      <Icon name="ArrowUpRight" size={14} strokeWidth={1.75} class="ext-arrow" />
+    </a>
+  </div>
+
+  <details class="prompt-details">
+    <summary class="prompt-toggle">
+      <span>{t(locale, 'friends.apply.previewToggle')}</span>
+      <Icon name="ChevronDown" size={15} strokeWidth={1.75} class="prompt-chevron" />
+    </summary>
+    <div class="prompt-body">
+      <pre class="prompt-well" tabindex="0"><code data-apply-prompt>{promptText}</code></pre>
+    </div>
+  </details>
+
+  <span class="visually-hidden" role="status" aria-live="polite" data-apply-live></span>
+</section>
+
+<script>
+  import { onPageLoad } from '@shared/lib';
+  import { initFriendApply } from '../lib/copy-prompt';
+
+  onPageLoad(() => initFriendApply());
+</script>
+
+<style>
+  @reference "../../../app/styles/global.css";
+
+  .apply-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px;
+    @apply material-panel rounded-continuous-panel;
+  }
+
+  .apply-head {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-inline: 4px;
+    padding-top: 4px;
+  }
+
+  .apply-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-stack-display);
+    font-size: clamp(21px, 2.4vw, 24px);
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    color: var(--foreground);
+  }
+
+  :global(:is(:lang(zh), :lang(ja))) .apply-title {
+    letter-spacing: 0;
+  }
+
+  .apply-title :global(.apply-title-icon) {
+    flex: none;
+    color: var(--primary);
+  }
+
+  .apply-summary {
+    max-width: 60ch;
+    font-size: 14.5px;
+    line-height: 1.65;
+    color: var(--muted-foreground);
+  }
+
+  .apply-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding-inline: 4px;
+  }
+
+  .apply-btn-primary,
+  .apply-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 40px;
+    padding-inline: 16px;
+    border-radius: 9999px;
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      scale var(--duration-press) var(--ease-out),
+      color var(--duration-toggle) var(--ease-out),
+      box-shadow var(--duration-press) var(--ease-out),
+      filter var(--duration-press) var(--ease-out);
+  }
+
+  .apply-btn-primary {
+    color: var(--primary-foreground);
+    @apply material-face-primary;
+  }
+
+  .apply-btn-secondary {
+    color: var(--foreground);
+    text-decoration: none;
+    @apply material-face;
+  }
+
+  .apply-btn-primary:active,
+  .apply-btn-secondary:active {
+    scale: 0.96;
+  }
+
+  .apply-btn-primary:focus-visible,
+  .apply-btn-secondary:focus-visible,
+  .prompt-toggle:focus-visible,
+  .prompt-well:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .btn-label {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .icon-swap {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: 15px;
+    height: 15px;
+    flex: none;
+  }
+
+  .icon-layer {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    transition:
+      opacity 220ms cubic-bezier(0.2, 0, 0, 1),
+      scale 220ms cubic-bezier(0.2, 0, 0, 1),
+      filter 220ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .icon-copy {
+    opacity: 1;
+    scale: 1;
+    filter: blur(0);
+  }
+
+  .icon-check {
+    opacity: 0;
+    scale: 0.25;
+    filter: blur(4px);
+  }
+
+  .apply-btn-primary[data-copied] .icon-copy {
+    opacity: 0;
+    scale: 0.25;
+    filter: blur(4px);
+  }
+
+  .apply-btn-primary[data-copied] .icon-check {
+    opacity: 1;
+    scale: 1;
+    filter: blur(0);
+  }
+
+  .apply-btn-secondary :global(.ext-arrow) {
+    color: var(--muted-foreground);
+    transition:
+      translate 180ms var(--ease-out),
+      color 180ms var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .apply-btn-primary:hover {
+      filter: brightness(1.04);
+    }
+
+    .apply-btn-secondary:hover :global(.ext-arrow) {
+      translate: 1.5px -1.5px;
+      color: var(--foreground);
+    }
+  }
+
+  .prompt-details {
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+  }
+
+  .prompt-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding-inline: 4px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted-foreground);
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+    transition: color var(--duration-press) var(--ease-out);
+  }
+
+  .prompt-toggle::-webkit-details-marker {
+    display: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .prompt-toggle:hover {
+      color: var(--foreground);
+    }
+  }
+
+  .prompt-toggle :global(.prompt-chevron) {
+    transition: rotate 200ms var(--ease-out);
+  }
+
+  .prompt-details[open] .prompt-toggle :global(.prompt-chevron) {
+    rotate: 180deg;
+  }
+
+  .prompt-body {
+    margin-top: 8px;
+  }
+
+  /* Concentric inner well: 28px outer panel radius − 16px outer padding = 12px inner radius. */
+  .prompt-well {
+    margin: 0;
+    padding: 14px 16px;
+    overflow-x: auto;
+    font-family: var(--font-stack-mono);
+    font-size: 12.5px;
+    line-height: 1.65;
+    color: var(--foreground);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    @apply material-field rounded-continuous-[12px];
+  }
+
+  @media (max-width: 520px) {
+    .apply-actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .apply-btn-primary,
+    .apply-btn-secondary {
+      min-height: 44px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .icon-layer,
+    .apply-btn-primary,
+    .apply-btn-secondary,
+    .apply-btn-secondary :global(.ext-arrow),
+    .prompt-toggle :global(.prompt-chevron) {
+      transition-duration: 120ms;
+      transition-property: opacity, color;
+      scale: none !important;
+      translate: none !important;
+      rotate: none !important;
+      filter: none !important;
+    }
+  }
+</style>
