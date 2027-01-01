@@ -5,7 +5,7 @@ import { firstYear } from '@app/lib';
 import { ogImagePath } from '@app/og';
 import { InfoPage as InfoPageView } from '@pages/info';
 import { getInfoPages } from '@entities/info-page';
-import { localeParams } from '@shared/i18n';
+import { localeParams, t, type MessageKey } from '@shared/i18n';
 
 export async function getStaticPaths() {
   const editions = await Promise.all(localeParams().map(async ({ params, props }) => {
@@ -28,11 +28,24 @@ export async function getStaticPaths() {
   }));
 }
 
+const pageOgAltKeys: Partial<Record<string, MessageKey>> = {
+  friends: 'og.alt.page.friends',
+  projects: 'og.alt.page.projects',
+  about: 'og.alt.page.about',
+};
+
 const { locale, page, anchors } = Astro.props;
+const altKey = pageOgAltKeys[page.id];
+const imageAlt = altKey ? t(locale, altKey) : page.data.title[locale];
 ---
 
-<Document locale={locale} since={await firstYear()} title={page.data.title[locale]} description={page.data.summary[locale]}
+<Document
+  locale={locale}
+  since={await firstYear()}
+  title={page.data.title[locale]}
+  description={page.data.summary[locale]}
   ogImage={ogImagePath.page(locale, page.id)}
+  imageAlt={imageAlt}
 >
   <InfoPageView locale={locale} page={page} anchors={anchors} />
 </Document>

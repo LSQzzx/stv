@@ -1,6 +1,7 @@
 ---
 import Document from '@app/layouts/Document.astro';
 import { firstYear } from '@app/lib';
+import { ogImagePath } from '@app/og';
 import { TopicPage } from '@pages/topic';
 import { getPosts, withTopic } from '@entities/post';
 import { topicDescription, topicMessage, topicSlugs, type Topic } from '@entities/topic';
@@ -16,8 +17,16 @@ export async function getStaticPaths() {
 
 const { locale, topic } = Astro.props as { locale: Locale; topic: Topic };
 const posts = await getPosts();
+const topicTitle = t(locale, topicMessage(topic));
 ---
 
-<Document locale={locale} since={await firstYear()} title={t(locale, topicMessage(topic))} description={topicDescription(locale, topic)}>
+<Document
+  locale={locale}
+  since={await firstYear()}
+  title={topicTitle}
+  description={topicDescription(locale, topic)}
+  ogImage={ogImagePath.topic(locale, topic)}
+  imageAlt={t(locale, 'og.alt.topic', { topic: topicTitle })}
+>
   <TopicPage locale={locale} posts={posts} topic={topic} />
 </Document>

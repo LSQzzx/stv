@@ -12,6 +12,6 @@ export async function getStaticPaths() {
 
 export async function GET({ props }: APIContext) {
   const { locale, page } = props as { locale: Locale; page: InfoPage };
-  const image = await renderOgImage(pageCard(page, locale));
+  const image = await renderOgImage(await pageCard(page, locale));
   return new Response(new Uint8Array(image), { headers: { 'Content-Type': 'image/jpeg' } });
 }

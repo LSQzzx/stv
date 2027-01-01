@@ -1,6 +1,7 @@
 ---
 import Document from '@app/layouts/Document.astro';
 import { firstYear } from '@app/lib';
+import { ogImagePath } from '@app/og';
 import { WritingIndex } from '@pages/writing';
 import { getPosts } from '@entities/post';
 import { localeParams, t, type Locale } from '@shared/i18n';
@@ -11,6 +12,13 @@ const { locale } = Astro.props as { locale: Locale };
 const posts = await getPosts();
 ---
 
-<Document locale={locale} since={await firstYear()} title={t(locale, 'nav.writing')} description={t(locale, 'writing.description')}>
+<Document
+  locale={locale}
+  since={await firstYear()}
+  title={t(locale, 'nav.writing')}
+  description={t(locale, 'writing.description')}
+  ogImage={ogImagePath.writing(locale)}
+  imageAlt={t(locale, 'og.alt.writing')}
+>
   <WritingIndex locale={locale} posts={posts} />
 </Document>

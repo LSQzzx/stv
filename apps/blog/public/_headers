@@ -11,3 +11,8 @@
   X-Robots-Tag: noindex
 /blog/og/quote-kit.json
   X-Robots-Tag: noindex
+
+# Public Agent Skills fetched directly by coding agents.
+/skills/*
+  Content-Type: text/markdown; charset=utf-8
+  Access-Control-Allow-Origin: *

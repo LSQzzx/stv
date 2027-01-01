@@ -1,0 +1,605 @@
+---
+import {
+  friendFaviconPath,
+  friendHost,
+  friendPath,
+  localizedFriendDescription,
+  normalizeSocialUrl,
+  socialPlatforms,
+  type FriendEntry,
+  type FriendGroup,
+  type SocialPlatform,
+} from '@entities/friend';
+import { messages, t, type Locale, type MessageKey } from '@shared/i18n';
+import { BrandIcon, Icon, type BrandName } from '@shared/ui';
+import FriendHoverCard from './FriendHoverCard.astro';
+import type { FriendCardData, FriendSocialItem } from '../lib/friend-hover';
+
+interface Props {
+  locale: Locale;
+  friends: FriendEntry[];
+}
+
+const { locale, friends } = Astro.props;
+
+const groupOrder: FriendGroup[] = ['friends', 'recommended'];
+const groupLabelKey: Record<FriendGroup, MessageKey> = {
+  friends: 'friends.group.friends',
+  recommended: 'friends.group.recommended',
+};
+const socialLabelKey: Record<SocialPlatform, MessageKey> = {
+  x: 'friends.social.x',
+  telegram: 'friends.social.telegram',
+  github: 'friends.social.github',
+  threads: 'friends.social.threads',
+  bluesky: 'friends.social.bluesky',
+  mastodon: 'friends.social.mastodon',
+  bilibili: 'friends.social.bilibili',
+  youtube: 'friends.social.youtube',
+  email: 'friends.social.email',
+};
+
+function firstInitial(name: string, host: string): string {
+  const source = name.trim() || host;
+  const char = Array.from(source)[0] ?? '?';
+  return /[a-z]/i.test(char) ? char.toUpperCase() : char;
+}
+
+const prepared = friends.map((friend) => {
+  const host = friendHost(friend.url);
+  const path = friendPath(friend.url);
+  const description = localizedFriendDescription(friend.description, locale);
+  const favicon = friend.avatar ? null : friendFaviconPath(friend.url);
+  const initial = firstInitial(friend.name, host);
+  const socials: FriendSocialItem[] = [];
+
+  for (const platform of socialPlatforms) {
+    const raw = friend.socials[platform];
+    if (!raw) continue;
+    const href = normalizeSocialUrl(platform, raw);
+    if (!href) continue;
+    socials.push({
+      platform,
+      href,
+      raw,
+      label: t(locale, socialLabelKey[platform]),
+    });
+  }
+
+  const cardData: FriendCardData = {
+    id: friend.id,
+    name: friend.name,
+    url: friend.url,
+    host,
+    path,
+    groupLabel: t(locale, groupLabelKey[friend.group]),
+    description,
+    avatar: friend.avatar ?? null,
+    favicon,
+    initial,
+    feed: friend.feed ?? null,
+    tags: friend.tags ?? [],
+    socials,
+    lastChecked: friend.lastChecked ?? null,
+  };
+
+  const searchText = [
+    friend.name,
+    host,
+    path,
+    description ?? '',
+    ...(friend.tags ?? []),
+    ...socials.map((s) => `${s.label} ${s.raw}`),
+  ]
+    .join(' ')
+    .toLowerCase();
+
+  return { friend, cardData, searchText };
+});
+
+const sections = groupOrder
+  .map((group) => ({
+    group,
+    label: t(locale, groupLabelKey[group]),
+    items: prepared.filter((item) => item.friend.group === group),
+  }))
+  .filter((section) => section.items.length > 0);
+
+const showGroupFilter = sections.length > 1;
+const filterTabs = showGroupFilter
+  ? [
+      { id: 'all', label: t(locale, 'friends.group.all') },
+      ...sections.map((section) => ({ id: section.group, label: section.label })),
+    ]
+  : [];
+
+const hintBrandForPlatform: Record<Exclude<SocialPlatform, 'email'>, BrandName> = {
+  x: 'x',
+  telegram: 'telegram',
+  github: 'github',
+  threads: 'threads',
+  bluesky: 'bluesky',
+  mastodon: 'mastodon',
+  bilibili: 'bilibili',
+  youtube: 'youtube',
+};
+---
+
+<section
+  class="directory"
+  data-friends-directory
+  data-label-copy-url={t(locale, 'friends.copyUrl')}
+  data-label-url-copied={t(locale, 'friends.urlCopied')}
+  data-label-open-site={t(locale, 'friends.openSite')}
+  data-label-feed={t(locale, 'friends.feed')}
+  data-label-socials={t(locale, 'friends.socials')}
+  data-label-last-checked={messages(locale, ['friends.lastChecked'])['friends.lastChecked']}
+>
+  <div class="toolbar">
+    {
+      showGroupFilter && (
+        <div
+          class="group-filter"
+          role="radiogroup"
+          aria-label={t(locale, 'friends.filter.label')}
+          style={`--count: ${filterTabs.length}; --index: 0;`}
+        >
+          <span class="group-thumb" data-group-thumb aria-hidden="true" />
+          {filterTabs.map((tab, index) => (
+            <button
+              type="button"
+              role="radio"
+              class="group-tab"
+              aria-checked={index === 0 ? 'true' : 'false'}
+              tabindex={index === 0 ? 0 : -1}
+              data-group-filter={tab.id}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      )
+    }
+
+    <label class="search-field" data-material="raised">
+      <Icon name="Search" size={15} strokeWidth={1.85} class="search-icon" />
+      <input
+        type="search"
+        class="search-input"
+        placeholder={t(locale, 'friends.filter.placeholder')}
+        aria-label={t(locale, 'friends.filter.placeholder')}
+        autocomplete="off"
+        spellcheck="false"
+        data-friend-search
+      />
+      <button
+        type="button"
+        class="search-clear"
+        aria-label={t(locale, 'friends.filter.clear')}
+        data-friend-clear
+        hidden
+      >
+        <Icon name="X" size={14} strokeWidth={2} />
+      </button>
+    </label>
+  </div>
+
+  <div class="sections">
+    {
+      sections.map((section) => (
+        <div class="group-section" data-friend-section={section.group}>
+          <h2 class="section-heading">{section.label}</h2>
+          <div class="card-grid">
+            {section.items.map(({ cardData, searchText }) => {
+              const hasHints = cardData.socials.length > 0 || Boolean(cardData.feed);
+              const visibleSocials = cardData.socials.slice(0, 4);
+              return (
+                <a
+                  class="friend-card"
+                  href={cardData.url}
+                  target="_blank"
+                  rel="noopener"
+                  data-friend-card
+                  data-friend-search={searchText}
+                  data-friend-data={JSON.stringify(cardData)}
+                >
+                  <span
+                    class:list={['card-avatar', cardData.favicon && 'is-favicon', !cardData.avatar && !cardData.favicon && 'is-initial']}
+                    aria-hidden="true"
+                  >
+                    {cardData.avatar ? (
+                      <img src={cardData.avatar} alt="" width="44" height="44" loading="lazy" decoding="async" />
+                    ) : cardData.favicon ? (
+                      <img src={cardData.favicon} alt="" width="44" height="44" loading="lazy" decoding="async" />
+                    ) : (
+                      cardData.initial
+                    )}
+                  </span>
+
+                  <span class="card-body">
+                    <span class="card-title-row">
+                      <span class="card-name">{cardData.name}</span>
+                      <Icon name="ArrowUpRight" size={15} strokeWidth={1.75} class="card-arrow" />
+                    </span>
+                    <span class="card-host">{cardData.host}</span>
+                    {cardData.description && <span class="card-desc">{cardData.description}</span>}
+                    {hasHints && (
+                      <span class="card-hints" aria-hidden="true">
+                        {visibleSocials.map((social) =>
+                          social.platform === 'email' ? (
+                            <Icon name="Mail" size={12} strokeWidth={1.85} class="hint-icon" />
+                          ) : (
+                            <BrandIcon name={hintBrandForPlatform[social.platform]} size={12} class="hint-icon" />
+                          ),
+                        )}
+                        {cardData.feed && <Icon name="Rss" size={12} strokeWidth={1.85} class="hint-icon" />}
+                      </span>
+                    )}
+                  </span>
+                </a>
+              );
+            })}
+          </div>
+        </div>
+      ))
+    }
+  </div>
+
+  <p class="empty-state" data-friends-empty hidden>{t(locale, 'friends.filter.empty')}</p>
+
+  <FriendHoverCard locale={locale} />
+</section>
+
+<script>
+  import { onPageLoad } from '@shared/lib';
+  import { initFriendsDirectory } from '../lib/friend-hover';
+
+  onPageLoad(() => {
+    const cleanups = [...document.querySelectorAll<HTMLElement>('[data-friends-directory]')].map((el) =>
+      initFriendsDirectory(el),
+    );
+    return () => cleanups.forEach((cleanup) => cleanup());
+  });
+</script>
+
+<style>
+  @reference "../../../app/styles/global.css";
+
+  .directory {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(24px, 3vw, 32px);
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .group-filter {
+    @apply segmented;
+  }
+
+  .group-thumb {
+    @apply segmented-thumb;
+  }
+
+  .group-tab {
+    border: 0;
+    background: transparent;
+    padding-inline: 14px;
+    cursor: pointer;
+    white-space: nowrap;
+    @apply segmented-item;
+  }
+
+  .group-tab:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .search-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    width: min(100%, 248px);
+    height: 40px;
+    padding-inline: 12px 6px;
+    border-radius: 9999px;
+    color: var(--muted-foreground);
+    cursor: text;
+    @apply material-field;
+  }
+
+  .search-field:has(input:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .search-field :global(.search-icon) {
+    flex: none;
+    color: var(--muted-foreground);
+  }
+
+  .search-input {
+    min-width: 0;
+    flex: 1;
+    border: 0;
+    background: transparent;
+    color: var(--foreground);
+    font-size: 13.5px;
+    line-height: 1.4;
+    outline: none;
+  }
+
+  .search-input::placeholder {
+    color: var(--muted-foreground);
+  }
+
+  .search-input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .search-clear {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: 9999px;
+    background: transparent;
+    color: var(--muted-foreground);
+    cursor: pointer;
+    transition:
+      background-color var(--duration-press) var(--ease-out),
+      color var(--duration-press) var(--ease-out),
+      scale var(--duration-press) var(--ease-out);
+  }
+
+  .search-clear:active {
+    scale: 0.96;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .search-clear:hover {
+      background: var(--flat-face-hover);
+      color: var(--foreground);
+    }
+  }
+
+  .sections {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(32px, 4vw, 44px);
+  }
+
+  .group-section {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .section-heading {
+    margin: 0;
+    font-family: var(--font-stack-display);
+    font-size: clamp(20px, 2.2vw, 24px);
+    font-weight: 400;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    color: var(--foreground);
+  }
+
+  :global(:is(:lang(zh), :lang(ja))) .section-heading {
+    letter-spacing: 0;
+  }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 268px), 1fr));
+    gap: 12px;
+  }
+
+  /* Concentric radii: 22px outer card − 12px padding = 10px inner avatar tile. */
+  .friend-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    min-width: 0;
+    padding: 12px;
+    color: var(--foreground);
+    text-decoration: none;
+    transition:
+      translate 200ms var(--ease-out),
+      scale var(--duration-press) var(--ease-out),
+      box-shadow 200ms var(--ease-out),
+      color var(--duration-toggle) var(--ease-out);
+    @apply material-face rounded-continuous-[22px];
+  }
+
+  .friend-card:active {
+    scale: 0.97;
+    translate: 0 1px;
+  }
+
+  .friend-card:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .card-avatar {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    overflow: hidden;
+    outline: 1px solid var(--image-outline);
+    outline-offset: -1px;
+    background: var(--secondary);
+    color: var(--foreground);
+    font-family: var(--font-stack-display);
+    font-size: 19px;
+    font-weight: 500;
+    line-height: 1;
+    @apply rounded-continuous-[10px];
+  }
+
+  .card-avatar.is-favicon {
+    padding: 8px;
+    background: var(--substrate-focus);
+  }
+
+  .card-avatar :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .card-avatar.is-favicon :global(img) {
+    object-fit: contain;
+  }
+
+  .card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1;
+    align-self: center;
+  }
+
+  .card-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .card-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--foreground);
+  }
+
+  .card-title-row :global(.card-arrow) {
+    flex: none;
+    color: var(--faint);
+    transition:
+      translate 200ms var(--ease-out),
+      color 200ms var(--ease-out);
+  }
+
+  .card-host {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--font-stack-mono);
+    font-size: 12px;
+    line-height: 1.35;
+    color: var(--muted-foreground);
+  }
+
+  .card-desc {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    overflow: hidden;
+    margin-top: 3px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--muted-foreground);
+    text-wrap: pretty;
+  }
+
+  .card-hints {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 5px;
+    color: var(--muted-foreground);
+    opacity: 0.48;
+    transition: opacity 180ms var(--ease-out);
+  }
+
+  .card-hints :global(.hint-icon) {
+    display: block;
+    flex: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .friend-card:hover {
+      translate: 0 -2px;
+      box-shadow:
+        inset 0 1px 0 var(--raised-highlight),
+        var(--shadow-2);
+    }
+
+    .friend-card:hover :global(.card-arrow) {
+      translate: 2px -2px;
+      color: var(--foreground);
+    }
+
+    .friend-card:hover .card-hints {
+      opacity: 0.88;
+    }
+
+    .friend-card:active {
+      translate: 0 0;
+    }
+  }
+
+  .empty-state {
+    margin: 0;
+    padding: 36px 16px;
+    text-align: center;
+    font-size: 14.5px;
+    color: var(--muted-foreground);
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  @media (max-width: 560px) {
+    .toolbar {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .group-filter {
+      display: grid;
+      width: 100%;
+    }
+
+    .search-field {
+      width: 100%;
+      height: 44px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .friend-card,
+    .card-title-row :global(.card-arrow),
+    .card-hints,
+    .group-thumb,
+    .search-clear {
+      transition-duration: 100ms;
+      transition-property: opacity, color, background-color;
+      translate: none !important;
+      scale: none !important;
+    }
+  }
+</style>
